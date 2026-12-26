@@ -17,6 +17,12 @@ import {
 } from './splat-config.js';
 import { fetchPlyWithProgress, parseGaussianPly } from './ply-parser.js';
 import { GaussianSplatMesh } from './splat-renderer.js';
+import { buildEnvironment } from './environment.js';
+
+// Photoreal mode (photoreal.html) opts in via <body data-environment="photoreal">.
+// index.html stays the pure splat viewer: no environment, NoToneMapping.
+const ENV_MODE = document.body?.dataset?.environment === 'photoreal';
+let envInfo = null;
 
 const DOM = {
   app: document.getElementById('app'),
@@ -298,10 +304,14 @@ function initThree() {
 
   // Color management: exact sRGB output, NoToneMapping to match 3DGS / MP4 rasterizer directly
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
+  // ACES applies to standard-material environment meshes only; the splat
+  // ShaderMaterial has no tonemapping chunk, so splat colour is untouched.
+  renderer.toneMapping = ENV_MODE ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+  renderer.toneMappingExposure = ENV_MODE ? 1.06 : 1.0;
   renderer.setClearColor(SCENE_CONFIG.clearColorHex, 1.0);
 
   scene = new THREE.Scene();
+  if (ENV_MODE) { const r = buildEnvironment(scene, renderer); envInfo = { groundY: r.groundY, blocks: r.blocks, trees: r.trees, cars: r.cars }; }
 
   camera = new THREE.PerspectiveCamera(
     state.fovYDeg,
@@ -603,6 +613,8 @@ window.__VERDANT_VIEWER__ = {
     canvasWidth: DOM.canvas.width,
     canvasHeight: DOM.canvas.height,
     sortMs: splatMesh ? Number(splatMesh.lastSortMs.toFixed(2)) : 0,
+    environment: ENV_MODE ? envInfo : null,
+    toneMapping: ENV_MODE ? 'ACESFilmic' : 'NoToneMapping',
     plyComment: state.plyComment,
     provenanceStamp: PROVENANCE.stamp
   })
