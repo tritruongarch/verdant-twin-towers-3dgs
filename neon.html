@@ -103,11 +103,11 @@
 
   <!-- Main WebGL Viewport -->
   <div id="viewport-container">
-    <canvas id="gl-canvas"></canvas>
+    <canvas id="gl-canvas" role="img" aria-label="Mô hình 3D hai tháp Verdant với ánh sáng neon. Kéo để xoay, cuộn để thu phóng."></canvas>
   </div>
 
   <!-- Loading Splash Overlay -->
-  <div id="loading-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-xl transition-opacity duration-700 px-6">
+  <div id="loading-overlay" role="status" aria-live="polite" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950/95 backdrop-blur-xl transition-opacity duration-700 px-6">
     <div class="w-full max-w-md glass-panel rounded-3xl p-7 text-center">
       <div class="mx-auto mb-5 w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-400 to-sky-500 flex items-center justify-center shadow-lg shadow-emerald-500/30">
         <svg class="w-8 h-8 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -660,7 +660,7 @@
           const t = new THREE.CanvasTexture(canvas);
           t.wrapS = t.wrapT = THREE.RepeatWrapping;
           if (isColor) t.encoding = THREE.sRGBEncoding;
-          t.anisotropy = 8;
+          t.anisotropy = 4;
           return t;
         };
 
@@ -721,7 +721,7 @@
           t.wrapS = t.wrapT = THREE.RepeatWrapping;
           t.repeat.set(0.08, 0.08);
           if (isColor) t.encoding = THREE.sRGBEncoding;
-          t.anisotropy = 8;
+          t.anisotropy = 4;
           return t;
         };
 
@@ -834,7 +834,7 @@
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(1, 22);
         tex.encoding = THREE.sRGBEncoding;
-        tex.anisotropy = 8;
+        tex.anisotropy = 4;
         return tex;
       }
 
@@ -1018,7 +1018,7 @@
       }
 
       function createSkyDome() {
-        const geo = new THREE.SphereBufferGeometry(1150, 48, 32);
+        const geo = new THREE.SphereBufferGeometry(1150, 32, 20);
         const { mat, uniforms } = createSkyShaderMaterial();
         const mesh = new THREE.Mesh(geo, mat);
         mesh.frustumCulled = false;
@@ -1035,7 +1035,7 @@
           this.envScene = new THREE.Scene();
           const { mat, uniforms } = createSkyShaderMaterial();
           this.uniforms = uniforms;
-          const sphere = new THREE.Mesh(new THREE.SphereBufferGeometry(42, 32, 24), mat);
+          const sphere = new THREE.Mesh(new THREE.SphereBufferGeometry(42, 24, 16), mat);
           this.envScene.add(sphere);
 
           this.sunMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.0, 3.7, 3.0) });
@@ -1746,7 +1746,7 @@
           camera.getWorldDirection(this.tmpDir);
           const dirDelta = 1.0 - this.tmpDir.dot(this.lastDir);
           const posDelta = camera.position.distanceToSquared(this.lastPos);
-          if (!force && dirDelta < 0.005 && posDelta < 36.0) return false;
+          if (!force && dirDelta < 0.008 && posDelta < 64.0) return false;
 
           this.lastDir.copy(this.tmpDir);
           this.lastPos.copy(camera.position);
@@ -3423,8 +3423,8 @@
           sunLight = new THREE.DirectionalLight(0xfff5e2, 2.55);
           sunLight.castShadow = !IS_MOBILE;
           if (!IS_MOBILE) {
-            sunLight.shadow.mapSize.width = 2048;
-            sunLight.shadow.mapSize.height = 2048;
+            sunLight.shadow.mapSize.width = 1536;
+            sunLight.shadow.mapSize.height = 1536;
             sunLight.shadow.camera.near = 20;
             sunLight.shadow.camera.far = 750;
             const d = 155;
@@ -3476,7 +3476,7 @@
               }, 240);
 
               let prevTime = performance.now();
-              let const measuredFps = fpsFrames / Math.max(fpsAccum, 0.001); if (performance.now() > QUALITY.cooldownUntil) { if (measuredFps < 42 && QUALITY.scale > 0.62) { QUALITY.scale = Math.max(0.62, QUALITY.scale - 0.14); QUALITY.cooldownUntil = performance.now() + 3000; updateProjectionUniforms(); } else if (measuredFps > 58 && QUALITY.scale < 1) { QUALITY.scale = Math.min(1, QUALITY.scale + 0.08); QUALITY.cooldownUntil = performance.now() + 4000; updateProjectionUniforms(); } } fpsFrames = 0;
+              let fpsFrames = 0;
               let fpsAccum = 0;
               const fpsEl = document.getElementById('stat-fps');
 
@@ -3502,7 +3502,7 @@
                 built.pureSplatObj.uniforms.uTime.value = elapsed;
                 built.cloudSplatObj.uniforms.uTime.value = elapsed;
 
-                if (STATE.renderMode !== 'hybrid' && (now - lastSortTime) > 75) {
+                if (STATE.renderMode !== 'hybrid' && (now - lastSortTime) > 110) {
                   if (built.pureSorter.sortIfNeeded(camera)) {
                     lastSortTime = now;
                   }
