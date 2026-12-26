@@ -162,6 +162,41 @@ export function buildEnvironment(scene, renderer) {
   }
   group.add(cars);
 
+
+  // --- Code-rebuilt twin towers from orbit clip (DNA: 2 slender twisting
+  // towers, stacked curved balconies, dense greenery, glass crowns,
+  // exactly 1 low-mid skybridge, tiered green podium) ---
+  const towers=new THREE.Group();towers.name='code-rebuilt-twin-towers';
+  const glass=new THREE.MeshPhysicalMaterial({color:0x9fc8d8,roughness:0.12,metalness:0.1,transparent:true,opacity:0.72,envMapIntensity:1.6});
+  const slabMat=std(0xe8e2d4,0.55,0.05),coreMat=std(0xcfd8d2,0.35,0.15);
+  const FLOORS=56,H=3.35;
+  const balc=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,0.018,28),slabMat,FLOORS*2);
+  const green=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.055,1),std(0xffffff,1),FLOORS*2*7);
+  let bi=0,gi=0;const gcols=[0x2f6b35,0x4c8a45,0x6fae56,0x3d7a3a].map(h=>new THREE.Color(h));
+  for(const sx of [-0.56,0.56]){
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(0.20,0.30,H,24),coreMat);
+    core.position.set(sx,GROUND_Y+H/2+0.18,0);towers.add(core);
+    const crown=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.20,0.42,24),glass);
+    crown.position.set(sx,GROUND_Y+H+0.38,0);crown.rotation.z=sx<0?0.10:-0.10;towers.add(crown);
+    for(let f=0;f<FLOORS;f++){
+      const t=f/(FLOORS-1),y=GROUND_Y+0.22+t*H,r=0.34-0.11*t+0.025*Math.sin(t*9+sx);
+      const twist=t*0.85*(sx<0?1:-1);
+      e.set(0,twist,0);q.setFromEuler(e);v3.set(sx+0.05*Math.sin(t*5),y,0.04*Math.cos(t*5));s3.set(r,1,r*0.82);
+      m4.compose(v3,q,s3);balc.setMatrixAt(bi++,m4);
+      for(let k=0;k<7;k++){const a=rnd()*Math.PI*2,rr=r*(0.82+rnd()*0.25);
+        v3.set(sx+Math.sin(a)*rr,y+0.035,Math.cos(a)*rr*0.82);const sc=0.7+rnd()*1.1;s3.set(sc,sc*0.75,sc);
+        e.set(0,rnd()*3,0);q.setFromEuler(e);m4.compose(v3,q,s3);green.setMatrixAt(gi,m4);
+        green.setColorAt(gi,gcols[Math.floor(rnd()*gcols.length)]);gi++;}
+    }
+  }
+  s3.set(1,1,1);towers.add(balc,green);
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.14,0.34),glass);
+  bridge.position.set(0,GROUND_Y+1.28,0);towers.add(bridge);
+  const bridgeGreen=new THREE.Mesh(new THREE.BoxGeometry(1.12,0.05,0.38),std(0x4c8a45,1));
+  bridgeGreen.position.set(0,GROUND_Y+1.38,0);towers.add(bridgeGreen);
+  for(let i=0;i<7;i++){const tier=new THREE.Mesh(new THREE.CylinderGeometry(1.55-i*0.16,1.68-i*0.16,0.09,40),i%2?std(0x5d8a52,1):slabMat);
+    tier.scale.z=0.72;tier.position.y=GROUND_Y+0.05+i*0.085;towers.add(tier);}
+  group.add(towers);
   scene.add(group);
   return { group, groundY: GROUND_Y, blocks: placed, trees: NT, cars: 26 };
 }
