@@ -504,7 +504,7 @@ async function loadScene() {
   try {
     setLoadingState('Downloading exact 3DGS PLY (536,071 Gaussians)…', 2, '0.0 / 34.8 MB');
 
-    const buffer = await fetchPlyWithProgress(PROVENANCE.plyPath, ({ loaded, total, pct }) => {
+    const buffer = await fetchPlyWithProgress(document.body?.dataset?.plyUrl || PROVENANCE.plyPath, ({ loaded, total, pct }) => {
       const denom = total || PROVENANCE.expectedBytes;
       const clampedPct = Math.min(82, (loaded / denom) * 82);
       setLoadingState(
