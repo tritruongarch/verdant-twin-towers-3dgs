@@ -3528,5 +3528,13 @@
 <style>#photo-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;display:flex;gap:8px;background:#041018d9;border:1px solid #ffffff33;padding:8px;border-radius:999px;backdrop-filter:blur(16px);font:600 13px system-ui}#photo-nav button,#photo-nav a{color:#fff;text-decoration:none;border:0;background:#ffffff1f;padding:10px 15px;border-radius:999px;cursor:pointer;white-space:nowrap}#photo-nav button.active{background:#19c37d;color:#032116}#photo-clip{position:fixed;inset:0;z-index:9998;display:none;place-items:center;background:#041018}#photo-clip.on{display:grid}#photo-clip video{height:100vh;max-width:100vw;aspect-ratio:9/16;object-fit:cover}</style>
 <div id="photo-clip" class="on"><video src="assets/verdant-reference.mp4" poster="assets/verdant-reference-poster.jpg" autoplay muted loop playsinline controls></video></div>
 <nav id="photo-nav"><button id="photo-toggle" class="active">Free Orbit</button><a href="./">536K 3DGS</a><a href="architect.html">Architect</a><a href="credits.html">Data / Credits</a></nav>
-<script>const pc=document.getElementById('photo-clip'),pt=document.getElementById('photo-toggle');pt.onclick=()=>{const on=pc.classList.toggle('on');pt.classList.toggle('active',on);pt.textContent=on?'Free Orbit':'Photoreal Clip'};</script></body>
+<script>const pc=document.getElementById('photo-clip'),pt=document.getElementById('photo-toggle');pt.onclick=()=>{const on=pc.classList.toggle('on');pt.classList.toggle('active',on);pt.textContent=on?'Free Orbit':'Photoreal Clip'};
+const pv=pc.querySelector('video');let pd=false,px=0,py=0,ptm=0,pzoom=1,pvel=0,plX=0,plT=0,praf=0,pidle=0;
+const pwrap=t=>((t%pv.duration)+pv.duration)%pv.duration;
+function pinertia(){if(Math.abs(pvel)<.002){pidle=setTimeout(()=>pv.play(),1200);return}pv.currentTime=pwrap(pv.currentTime+pvel/60);pvel*=.94;praf=requestAnimationFrame(pinertia)}
+pv.style.touchAction='none';pv.style.cursor='grab';
+pv.addEventListener('pointerdown',e=>{pd=true;px=plX=e.clientX;py=e.clientY;ptm=pv.currentTime;pvel=0;clearTimeout(pidle);cancelAnimationFrame(praf);pv.pause();pv.setPointerCapture(e.pointerId);pv.style.cursor='grabbing'});
+pv.addEventListener('pointermove',e=>{if(!pd||!pv.duration)return;const now=performance.now();pv.currentTime=pwrap(ptm+(e.clientX-px)/900*pv.duration);pvel=(e.clientX-plX)/900*pv.duration*1000/Math.max(1,now-plT);pzoom=Math.max(1,Math.min(2.2,pzoom-(e.clientY-py)/600));py=e.clientY;pv.style.transform='scale('+pzoom+')';plX=e.clientX;plT=now});
+pv.addEventListener('pointerup',()=>{pd=false;pv.style.cursor='grab';if(Math.abs(pvel)>.02)pinertia();else pidle=setTimeout(()=>pv.play(),1200)});
+pv.addEventListener('wheel',e=>{e.preventDefault();pzoom=Math.max(1,Math.min(2.2,pzoom-e.deltaY/800));pv.style.transform='scale('+pzoom+')'},{passive:false});</script></body>
 </html>
