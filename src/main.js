@@ -64,7 +64,7 @@ const state = {
   qualityId: DEFAULT_QUALITY_ID,
   ewaProfileId: DEFAULT_EWA_PROFILE,
   portraitFrameMode: false,
-  hudVisible: true,
+  hudVisible: window.innerWidth > 640,
   settingsOpen: false,
   loadTimeMs: 0,
   fps: 0,
@@ -114,13 +114,15 @@ function hideOverlays() {
  * Matches verdant-twin-towers-360-orbit.mp4:
  *   azimuth:   0 -> 360 deg over 8.0s
  *   elevation: 0 -> +24.6 deg -> 0 deg via smooth raised-cosine 0.5 * (1 - cos(az))
+ *   radius:    subtle +5% breathing at the elevated 180 deg back pass
  */
 function computeOrbitPose(azimuthDeg) {
   const normDeg = ((azimuthDeg % 360) + 360) % 360;
   const az = THREE.MathUtils.degToRad(normDeg);
-  const elDeg = SCENE_CONFIG.maxElevationDeg * 0.5 * (1.0 - Math.cos(az));
+  const w = 0.5 * (1.0 - Math.cos(az));
+  const elDeg = SCENE_CONFIG.maxElevationDeg * w;
   const el = THREE.MathUtils.degToRad(elDeg);
-  const r = state.orbitRadius;
+  const r = state.orbitRadius * (1.0 + SCENE_CONFIG.orbitRadiusBreath * w);
   const cx = state.target.x + r * Math.cos(el) * Math.sin(az);
   const cy = state.target.y + r * Math.sin(el);
   const cz = state.target.z + r * Math.cos(el) * Math.cos(az);
@@ -253,7 +255,9 @@ function refreshHudReadout() {
   const total = parsedPly ? parsedPly.vertexCount : PROVENANCE.expectedVertices;
   const pct = total > 0 ? Math.round((active / total) * 100) : 0;
 
-  DOM.hudFps.textContent = state.fps > 0 ? `${state.fps.toFixed(1)} FPS` : '—';
+  DOM.hudFps.textContent = state.autoOrbit
+    ? (state.fps > 0 ? `${state.fps.toFixed(1)} FPS` : 'Measuring…')
+    : (state.fps >= 1 ? `${state.fps.toFixed(1)} FPS (idle)` : 'Idle (paused)');
   DOM.hudSplats.textContent = `${active.toLocaleString()} / ${total.toLocaleString()} (${pct}% · stride=${preset.stride})`;
   DOM.hudThree.textContent = `Three.js r${THREE.REVISION} (pinned 0.188.0)`;
   DOM.hudEwa.textContent = `${profile.id} · aa:${profile.antialiased} · filter:${profile.filterSize}`;

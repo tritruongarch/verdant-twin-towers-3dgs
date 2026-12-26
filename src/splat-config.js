@@ -114,6 +114,7 @@ export const SCENE_CONFIG = Object.freeze({
   originZShift: 1.88,
   target: Object.freeze([0.0, 0.0, 0.0]),
   orbitRadius: 5.25,
+  orbitRadiusBreath: 0.05,
   fovYDeg: 42.3,
   near: 0.05,
   far: 120.0,
