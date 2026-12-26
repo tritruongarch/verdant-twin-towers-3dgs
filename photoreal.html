@@ -15,16 +15,20 @@ button,a{color:#fff;text-decoration:none;border:0;background:#ffffff18;padding:1
 @media(max-width:640px){.card{padding:10px 12px}.sub{display:none}.hint{display:none}}
 </style></head><body>
 <main class="stage"><video id="clip" src="assets/verdant-reference.mp4" poster="assets/verdant-reference-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Verdant Twin Towers photoreal reference clip"></video></main>
-<header class="bar"><section class="card"><h1>VERDANT TWIN TOWERS</h1><div class="sub">Photoreal reference viewer · Drag horizontally to scrub · Concept visualisation — not for construction</div></section><section class="card"><strong id="time">0.0s</strong><div class="sub">720 × 1280 · 24 fps</div></section></header>
-<div class="hint">Drag = scrub · Space = play / pause</div>
-<nav class="nav"><button id="play" class="active">Pause</button><button id="restart">Restart</button><a href="./">536K 3DGS</a><a href="neon.html">Neon Engine</a><a href="architect.html">Architect</a><a href="credits.html">Data / Credits</a></nav>
+<header class="bar"><section class="card"><h1>VERDANT TWIN TOWERS</h1><div class="sub">Photoreal reference viewer · Drag horizontally to rotate 900px = 360° · Concept visualisation — not for construction</div></section><section class="card"><strong id="time">0.0s</strong><div class="sub">720 × 1280 · 24 fps</div></section></header>
+<div class="hint">Drag = rotate · 900px = 360° · Space = play / pause</div>
+<nav class="nav"><button id="play" class="active">Pause</button><button id="restart">Restart</button><button id="rotate" class="active" aria-pressed="true">Rotate</button><a href="./">536K 3DGS</a><a href="neon.html">Neon Engine</a><a href="architect.html">Architect</a><a href="credits.html">Data / Credits</a></nav>
 <script>
 const v=document.getElementById('clip'),play=document.getElementById('play'),time=document.getElementById('time');let drag=false,x=0,t=0;
 const sync=()=>{play.textContent=v.paused?'Play':'Pause';play.classList.toggle('active',!v.paused)};
 play.onclick=()=>v.paused?v.play():v.pause();document.getElementById('restart').onclick=()=>{v.currentTime=0;v.play()};
 v.addEventListener('play',sync);v.addEventListener('pause',sync);v.addEventListener('timeupdate',()=>time.textContent=v.currentTime.toFixed(1)+'s');
-v.addEventListener('pointerdown',e=>{drag=true;x=e.clientX;t=v.currentTime;v.pause();v.setPointerCapture(e.pointerId)});
-v.addEventListener('pointermove',e=>{if(drag&&v.duration)v.currentTime=Math.max(0,Math.min(v.duration-.04,t+(e.clientX-x)/innerWidth*v.duration))});
-v.addEventListener('pointerup',()=>{drag=false;v.play()});
+let rotate=true,vel=0,lastX=0,lastT=0,raf=0;const rotBtn=document.getElementById('rotate');
+const wrap=t=>((t%v.duration)+v.duration)%v.duration;
+rotBtn.onclick=()=>{rotate=!rotate;rotBtn.classList.toggle('active',rotate);rotBtn.setAttribute('aria-pressed',rotate);cancelAnimationFrame(raf);if(!rotate)v.play()};
+function inertia(){if(Math.abs(vel)<.002){v.play();return}v.currentTime=wrap(v.currentTime+vel/60);vel*=.94;raf=requestAnimationFrame(inertia)}
+v.addEventListener('pointerdown',e=>{drag=true;x=lastX=e.clientX;lastT=performance.now();t=v.currentTime;vel=0;cancelAnimationFrame(raf);v.pause();v.setPointerCapture(e.pointerId)});
+v.addEventListener('pointermove',e=>{if(!drag||!v.duration)return;const now=performance.now(),dx=e.clientX-lastX;if(rotate){v.currentTime=wrap(t+(e.clientX-x)/900*v.duration);vel=dx/900*v.duration*1000/Math.max(1,now-lastT)}else v.currentTime=Math.max(0,Math.min(v.duration-.04,t+(e.clientX-x)/innerWidth*v.duration));lastX=e.clientX;lastT=now});
+v.addEventListener('pointerup',()=>{drag=false;if(rotate&&Math.abs(vel)>.02)inertia();else v.play()});
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();v.paused?v.play():v.pause()}if(e.key==='ArrowRight')v.currentTime+=.5;if(e.key==='ArrowLeft')v.currentTime-=.5});
 </script></body></html>
