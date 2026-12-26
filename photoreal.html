@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Verdant Twin Towers — Photoreal Reference Viewer</title>
+<meta name="description" content="Photoreal reference-clip viewer for Verdant Twin Towers, paired with the interactive 536,071-splat 3DGS viewer. Concept visualisation — not for construction.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#041018;color:#fff;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#12394a,#041018 65%)}
+video{width:min(100vw,calc(100vh*9/16));height:min(100vh,calc(100vw*16/9));object-fit:cover;cursor:ew-resize;touch-action:none;box-shadow:0 30px 90px #000c}
+.bar{position:fixed;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:12px;pointer-events:none}
+.card{pointer-events:auto;background:#041018b8;border:1px solid #ffffff2b;border-radius:18px;padding:13px 16px;backdrop-filter:blur(16px)}
+h1{font-size:clamp(18px,3vw,30px);margin:0;letter-spacing:.02em}.sub{opacity:.78;font-size:12px;margin-top:4px}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:8px;background:#041018c9;border:1px solid #ffffff2b;padding:8px;border-radius:999px;backdrop-filter:blur(16px);max-width:96vw;overflow:auto}
+button,a{color:#fff;text-decoration:none;border:0;background:#ffffff18;padding:10px 15px;border-radius:999px;font:600 13px inherit;white-space:nowrap;cursor:pointer}button.active{background:#19c37d;color:#032116}
+.hint{position:fixed;right:16px;bottom:76px;font-size:12px;background:#041018a6;padding:8px 11px;border-radius:999px}
+@media(max-width:640px){.card{padding:10px 12px}.sub{display:none}.hint{display:none}}
+</style></head><body>
+<main class="stage"><video id="clip" src="assets/verdant-reference.mp4" poster="assets/verdant-reference-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Verdant Twin Towers photoreal reference clip"></video></main>
+<header class="bar"><section class="card"><h1>VERDANT TWIN TOWERS</h1><div class="sub">Photoreal reference viewer · Drag horizontally to scrub · Concept visualisation — not for construction</div></section><section class="card"><strong id="time">0.0s</strong><div class="sub">720 × 1280 · 24 fps</div></section></header>
+<div class="hint">Drag = scrub · Space = play / pause</div>
+<nav class="nav"><button id="play" class="active">Pause</button><button id="restart">Restart</button><a href="./">536K 3DGS</a><a href="neon.html">Neon Engine</a><a href="architect.html">Architect</a></nav>
+<script>
+const v=document.getElementById('clip'),play=document.getElementById('play'),time=document.getElementById('time');let drag=false,x=0,t=0;
+const sync=()=>{play.textContent=v.paused?'Play':'Pause';play.classList.toggle('active',!v.paused)};
+play.onclick=()=>v.paused?v.play():v.pause();document.getElementById('restart').onclick=()=>{v.currentTime=0;v.play()};
+v.addEventListener('play',sync);v.addEventListener('pause',sync);v.addEventListener('timeupdate',()=>time.textContent=v.currentTime.toFixed(1)+'s');
+v.addEventListener('pointerdown',e=>{drag=true;x=e.clientX;t=v.currentTime;v.pause();v.setPointerCapture(e.pointerId)});
+v.addEventListener('pointermove',e=>{if(drag&&v.duration)v.currentTime=Math.max(0,Math.min(v.duration-.04,t+(e.clientX-x)/innerWidth*v.duration))});
+v.addEventListener('pointerup',()=>{drag=false;v.play()});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();v.paused?v.play():v.pause()}if(e.key==='ArrowRight')v.currentTime+=.5;if(e.key==='ArrowLeft')v.currentTime-=.5});
+</script></body></html>
