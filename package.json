@@ -1,0 +1,10 @@
+{
+  "name": "verdant-twin-towers-3dgs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Three.js r188 WebGL2 3D Gaussian Splatting viewer for Verdant Twin Towers (single-image volumetric pseudo-3DGS; dimensions TBD [UNVERIFIED — DO NOT LOCK] · NOT FOR CONSTRUCTION).",
+  "type": "module",
+  "dependencies": {
+    "three": "0.188.0"
+  }
+}
