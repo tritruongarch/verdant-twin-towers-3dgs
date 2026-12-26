@@ -424,7 +424,8 @@ function bindEvents() {
     loadScene();
   });
 
-  window.addEventListener('keydown', (e) => {
+  window.__gameKeys=new Set();window.addEventListener('keyup',e=>window.__gameKeys.delete(e.code));
+  window.addEventListener('keydown', (e) => { window.__gameKeys.add(e.code);
     if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (e.code === 'Space') {
       e.preventDefault();
@@ -467,6 +468,12 @@ function animate(now) {
       updateAngleButtonHighlight();
       needsRender = true;
     } else {
+      const k=window.__gameKeys||new Set(),sp=(k.has('ShiftLeft')||k.has('ShiftRight')?18:6)*dt;
+      if(k.size){const f=new THREE.Vector3();camera.getWorldDirection(f);const r=new THREE.Vector3().crossVectors(f,camera.up).normalize();const m=new THREE.Vector3();
+      if(k.has('KeyW')||k.has('ArrowUp'))m.add(f);if(k.has('KeyS')||k.has('ArrowDown'))m.sub(f);
+      if(k.has('KeyD')||k.has('ArrowRight'))m.add(r);if(k.has('KeyA')||k.has('ArrowLeft'))m.sub(r);
+      if(k.has('KeyE'))m.y+=1;if(k.has('KeyQ'))m.y-=1;
+      if(m.lengthSq()){m.normalize().multiplyScalar(sp);camera.position.add(m);controls.target.add(m);state.target.copy(controls.target);needsRender=true}}
       const moved = controls.update();
       if (moved) {
         const dx = camera.position.x - controls.target.x;
