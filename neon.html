@@ -2,12 +2,12 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />   <meta name="description" content="Verdant Twin Towers — trải nghiệm 3DGS thời gian thực với ánh sáng neon, cây xanh và hậu kỳ điện ảnh." />   <meta name="theme-color" content="#07111e" />
   <title>Verdant Twin Towers — Ultra-Real 3DGS Real-Time Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" /><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin /><script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * {
@@ -46,15 +46,15 @@
     }
     .glass-panel {
       background: rgba(7, 14, 26, 0.68);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(12px) saturate(130%);
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.42);
     }
     .glass-pill {
       background: rgba(9, 18, 32, 0.62);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
     /* Custom sleek range sliders */
@@ -414,10 +414,10 @@
         floorH: 3.55,
       };
 
-      const STATE = {
+      const QUALITY = { scale: 1, cooldownUntil: 0 }; const STATE = {
         renderMode: 'hybrid',
         timePreset: 'clip',
-        autoOrbit: true,
+        autoOrbit: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
         windEnabled: true,
         cloudsEnabled: true,
         postFxEnabled: true,
@@ -522,11 +522,11 @@
       };
 
       const CAM_PRESETS = {
-        hero:      { target: [0, 108, 0],  radius: 256, theta: 0.14,  phi: 1.44 },
+        hero:      { target: [0, 108, 0],  radius: 342, theta: 0.14,  phi: 1.44 },
         skybridge: { target: [0, 72, 0],   radius: 80,  theta: 0.32,  phi: 1.42 },
         podium:    { target: [0, 26, 8],   radius: 136, theta: -0.45, phi: 1.24 },
         crown:     { target: [2, 206, 0],  radius: 86,  theta: 0.55,  phi: 1.32 },
-        aerial:    { target: [0, 88, 0],   radius: 308, theta: 0.78,  phi: 1.02 },
+        aerial:    { target: [0, 88, 0],   radius: 372, theta: 0.78,  phi: 1.02 },
       };
 
       // =========================================================================
@@ -3145,7 +3145,7 @@
       function updateProjectionUniforms() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const dpr = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2.0);
+        const dpr = Math.max(0.75, Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.35 : 1.6) * QUALITY.scale);
         renderer.setPixelRatio(dpr);
         renderer.setSize(w, h, false);
 
@@ -3403,7 +3403,7 @@
           const canvas = document.getElementById('gl-canvas');
           renderer = new THREE.WebGLRenderer({
             canvas,
-            antialias: true,
+            antialias: false, // PostFX render target: canvas MSAA không có tác dụng, tắt để tiết kiệm GPU
             powerPreference: 'high-performance',
             preserveDrawingBuffer: true,
           });
@@ -3462,7 +3462,7 @@
               bindUIEvents();
               syncOrbitButton();
 
-              window.addEventListener('resize', updateProjectionUniforms);
+              let neonResizeTimer = 0; const scheduleNeonResize = () => { clearTimeout(neonResizeTimer); neonResizeTimer = setTimeout(updateProjectionUniforms, 120); }; window.addEventListener('resize', scheduleNeonResize, { passive: true }); window.addEventListener('orientationchange', scheduleNeonResize, { passive: true });
 
               renderSingleFrame();
 
@@ -3476,7 +3476,7 @@
               }, 240);
 
               let prevTime = performance.now();
-              let fpsFrames = 0;
+              let const measuredFps = fpsFrames / Math.max(fpsAccum, 0.001); if (performance.now() > QUALITY.cooldownUntil) { if (measuredFps < 42 && QUALITY.scale > 0.62) { QUALITY.scale = Math.max(0.62, QUALITY.scale - 0.14); QUALITY.cooldownUntil = performance.now() + 3000; updateProjectionUniforms(); } else if (measuredFps > 58 && QUALITY.scale < 1) { QUALITY.scale = Math.min(1, QUALITY.scale + 0.08); QUALITY.cooldownUntil = performance.now() + 4000; updateProjectionUniforms(); } } fpsFrames = 0;
               let fpsAccum = 0;
               const fpsEl = document.getElementById('stat-fps');
 
@@ -3490,7 +3490,7 @@
                 fpsAccum += dt;
                 if (fpsAccum >= 0.45) {
                   if (fpsEl) fpsEl.textContent = Math.round(fpsFrames / fpsAccum);
-                  fpsFrames = 0;
+                  const measuredFps = fpsFrames / Math.max(fpsAccum, 0.001); if (performance.now() > QUALITY.cooldownUntil) { if (measuredFps < 42 && QUALITY.scale > 0.62) { QUALITY.scale = Math.max(0.62, QUALITY.scale - 0.14); QUALITY.cooldownUntil = performance.now() + 3000; updateProjectionUniforms(); } else if (measuredFps > 58 && QUALITY.scale < 1) { QUALITY.scale = Math.min(1, QUALITY.scale + 0.08); QUALITY.cooldownUntil = performance.now() + 4000; updateProjectionUniforms(); } } fpsFrames = 0;
                   fpsAccum = 0;
                 }
 
