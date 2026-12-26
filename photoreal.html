@@ -17,7 +17,7 @@ button,a{color:#fff;text-decoration:none;border:0;background:#ffffff18;padding:1
 <main class="stage"><video id="clip" src="assets/verdant-reference.mp4" poster="assets/verdant-reference-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Verdant Twin Towers photoreal reference clip"></video></main>
 <header class="bar"><section class="card"><h1>VERDANT TWIN TOWERS</h1><div class="sub">Photoreal reference viewer · Drag horizontally to scrub · Concept visualisation — not for construction</div></section><section class="card"><strong id="time">0.0s</strong><div class="sub">720 × 1280 · 24 fps</div></section></header>
 <div class="hint">Drag = scrub · Space = play / pause</div>
-<nav class="nav"><button id="play" class="active">Pause</button><button id="restart">Restart</button><a href="./">536K 3DGS</a><a href="neon.html">Neon Engine</a><a href="architect.html">Architect</a></nav>
+<nav class="nav"><button id="play" class="active">Pause</button><button id="restart">Restart</button><a href="./">536K 3DGS</a><a href="neon.html">Neon Engine</a><a href="architect.html">Architect</a><a href="credits.html">Data / Credits</a></nav>
 <script>
 const v=document.getElementById('clip'),play=document.getElementById('play'),time=document.getElementById('time');let drag=false,x=0,t=0;
 const sync=()=>{play.textContent=v.paused?'Play':'Pause';play.classList.toggle('active',!v.paused)};
