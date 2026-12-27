@@ -53,13 +53,16 @@ export function buildEnvironment(scene, renderer) {
   // --- Environment lighting: procedural HDRI -> PMREM + sun + hemisphere ---
   const skyTex = makeSkyTexture();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromEquirectangular(skyTex).texture;
+  const pmremRT = pmrem.fromEquirectangular(skyTex);
+  scene.environment = pmremRT.texture;
   scene.environmentIntensity = 0.85;
+  pmrem.dispose(); // PMREM generator disposed immediately (Carbon gap 5)
+  const pmremDisposed = true;
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(55, 32, 16),
-    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, toneMapped: true })
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, toneMapped: true, depthTest: false, depthWrite: false })
   );
-  sky.name = 'sky-dome'; group.add(sky);
+  sky.name = 'sky-dome'; sky.renderOrder = -1000; sky.frustumCulled = false; group.add(sky);
 
   scene.fog = new THREE.Fog(0xcfe0ee, 16, 52);
   const sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
@@ -68,28 +71,28 @@ export function buildEnvironment(scene, renderer) {
   group.add(new THREE.AmbientLight(0xffffff, 0.12));
 
   const std = (color, rough = 0.9, metal = 0.0) =>
-    new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, envMapIntensity: 0.7 });
+    new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, envMapIntensity: 0.7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
   // --- Ground / park base ---
   const ground = new THREE.Mesh(new THREE.CircleGeometry(34, 64), std(0x5f7d5a, 1));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = GROUND_Y; group.add(ground);
+  ground.rotation.x = -Math.PI / 2; ground.position.y = GROUND_Y; ground.renderOrder = 0; group.add(ground);
   const plaza = new THREE.Mesh(new THREE.CircleGeometry(3.1, 48), std(0xb9b3a4, 0.85));
-  plaza.rotation.x = -Math.PI / 2; plaza.position.y = GROUND_Y + 0.012; group.add(plaza);
+  plaza.rotation.x = -Math.PI / 2; plaza.position.y = GROUND_Y + 0.012; plaza.renderOrder = 1; group.add(plaza);
 
   // --- Podium under towers ---
   const podium = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 2.05, 0.22, 48), std(0x8f9a8d, 0.7, 0.05));
-  podium.position.y = GROUND_Y + 0.11; group.add(podium);
+  podium.position.y = GROUND_Y + 0.11; podium.renderOrder = 3; group.add(podium); // below splat renderOrder 10
   const podiumGreen = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.85, 0.07, 48), std(0x4e7a4a, 1));
-  podiumGreen.position.y = GROUND_Y + 0.255; group.add(podiumGreen);
+  podiumGreen.position.y = GROUND_Y + 0.255; podiumGreen.renderOrder = 3; group.add(podiumGreen);
 
   // --- Roads: ring + avenues with lane markings ---
   const roadMat = std(0x33383d, 0.95);
   const ring = new THREE.Mesh(new THREE.RingGeometry(3.35, 4.05, 72), roadMat);
-  ring.rotation.x = -Math.PI / 2; ring.position.y = GROUND_Y + 0.02; group.add(ring);
+  ring.rotation.x = -Math.PI / 2; ring.position.y = GROUND_Y + 0.02; ring.renderOrder = 1; group.add(ring);
   for (let i = 0; i < 4; i++) {
     const ave = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 26), roadMat);
     ave.rotation.x = -Math.PI / 2; ave.rotation.z = i * Math.PI / 2 + 0.4;
-    ave.position.y = GROUND_Y + 0.018; group.add(ave);
+    ave.position.y = GROUND_Y + 0.018; ave.renderOrder = 1; group.add(ave);
   }
   const dashMat = new THREE.MeshBasicMaterial({ color: 0xf5f2df });
   const dashGeo = new THREE.PlaneGeometry(0.045, 0.34);
@@ -145,10 +148,10 @@ export function buildEnvironment(scene, renderer) {
   // --- Water: reflective river/lake strip ---
   const water = new THREE.Mesh(
     new THREE.PlaneGeometry(46, 4.6),
-    new THREE.MeshStandardMaterial({ color: 0x2e6f96, roughness: 0.12, metalness: 0.55, envMapIntensity: 1.5, transparent: true, opacity: 0.94 })
+    new THREE.MeshStandardMaterial({ color: 0x2e6f96, roughness: 0.12, metalness: 0.55, envMapIntensity: 1.5, transparent: true, opacity: 0.94, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
   );
   water.rotation.x = -Math.PI / 2; water.rotation.z = 0.62;
-  water.position.set(6.5, GROUND_Y + 0.008, 9.5); group.add(water);
+  water.position.set(6.5, GROUND_Y + 0.008, 9.5); water.renderOrder = 2; group.add(water);
 
   // --- Cars on ring road ---
   const cars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 0.045, 0.2), std(0xffffff, 0.35, 0.6), 26);
@@ -196,7 +199,22 @@ export function buildEnvironment(scene, renderer) {
   bridgeGreen.position.set(0,GROUND_Y+1.38,0);towers.add(bridgeGreen);
   for(let i=0;i<7;i++){const tier=new THREE.Mesh(new THREE.CylinderGeometry(1.55-i*0.16,1.68-i*0.16,0.09,40),i%2?std(0x5d8a52,1):slabMat);
     tier.scale.z=0.72;tier.position.y=GROUND_Y+0.05+i*0.085;towers.add(tier);}
-  group.add(towers);
+  towers.renderOrder = 4; group.add(towers); // proxy towers, hidden once splat mounts
   scene.add(group);
-  return { group, groundY: GROUND_Y, blocks: placed, trees: NT, cars: 26 };
+  let disposed = false;
+  const disposeEnvironment = () => {
+    if (disposed) return; disposed = true;
+    group.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+      for (const m of mats) { if (m.map && m.map !== skyTex) m.map.dispose(); m.dispose(); }
+    });
+    skyTex.dispose();
+    if (scene.environment) { scene.environment.dispose(); scene.environment = null; }
+    scene.fog = null;
+    scene.remove(group);
+  };
+  return { group, groundY: GROUND_Y, blocks: placed, trees: NT, cars: 26,
+    pmremDisposed, proxyTowers: towers, disposeEnvironment,
+    setProxyVisible: (v) => { towers.visible = Boolean(v); } };
 }

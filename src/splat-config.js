@@ -43,6 +43,7 @@ export const PROVENANCE = Object.freeze({
  *      whereas standard Zwicker EWA (antialiased: false, filterSize: 0.3 px^2) preserves continuous
  *      solid-surface coverage and matches the reference MP4 rasterizer.
  */
+export const EWA_LOCK = Object.freeze({ antialiased: false, filterSize: 0.3 });
 export const EWA_PROFILES = Object.freeze({
   'synthetic-volumetric': Object.freeze({
     id: 'synthetic-volumetric',
@@ -60,9 +61,9 @@ export const EWA_PROFILES = Object.freeze({
   }),
   'mip-splatting': Object.freeze({
     id: 'mip-splatting',
-    label: 'Mip-Splatting (antialiased:true · 0.1)',
-    antialiased: true,
-    filterSize: 0.1,
+    label: 'Mip-Splatting (LOCKED aa:false · 0.3)',
+    antialiased: false,
+    filterSize: 0.3,
     provenanceNote: 'Mip-Splatting branch (use ONLY for Mip-Splatting-trained scenes): antialiased:true, filterSize:0.1 px^2.'
   })
 });

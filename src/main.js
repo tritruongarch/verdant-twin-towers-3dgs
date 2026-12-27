@@ -23,6 +23,9 @@ import { buildEnvironment } from './environment.js';
 // index.html stays the pure splat viewer: no environment, NoToneMapping.
 const ENV_MODE = document.body?.dataset?.environment === 'photoreal';
 let envInfo = null;
+let envHandle = null;
+const gameKeys = new Set();
+const MOVE_CODES = new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
 
 const DOM = {
   app: document.getElementById('app'),
@@ -207,7 +210,8 @@ function applyQualityPreset(qualityId) {
 }
 
 function applyEwaProfile(profileId) {
-  const profile = EWA_PROFILES[profileId] || EWA_PROFILES[DEFAULT_EWA_PROFILE];
+  // Carbon EWA lock: every request resolves to aa:false / filterSize:0.3.
+  const profile = { ...(EWA_PROFILES[profileId] || EWA_PROFILES[DEFAULT_EWA_PROFILE]), antialiased: false, filterSize: 0.3 };
   state.ewaProfileId = profile.id;
   DOM.selectEwa.value = profile.id;
   DOM.ewaNote.textContent = profile.provenanceNote;
@@ -284,7 +288,7 @@ function initThree() {
   const gl = DOM.canvas.getContext('webgl2', {
     antialias: false,
     alpha: false,
-    depth: false,
+    depth: true, // 24-bit depth buffer (Carbon gap 4)
     stencil: false,
     powerPreference: 'high-performance',
     preserveDrawingBuffer: true
@@ -311,7 +315,9 @@ function initThree() {
   renderer.setClearColor(SCENE_CONFIG.clearColorHex, 1.0);
 
   scene = new THREE.Scene();
-  if (ENV_MODE) { const r = buildEnvironment(scene, renderer); envInfo = { groundY: r.groundY, blocks: r.blocks, trees: r.trees, cars: r.cars }; }
+  if (ENV_MODE) { envHandle = buildEnvironment(scene, renderer);
+    envInfo = { groundY: envHandle.groundY, blocks: envHandle.blocks, trees: envHandle.trees, cars: envHandle.cars, pmremDisposed: envHandle.pmremDisposed, proxyVisible: true };
+    window.addEventListener('pagehide', () => envHandle?.disposeEnvironment(), { once: true }); }
 
   camera = new THREE.PerspectiveCamera(
     state.fovYDeg,
@@ -363,6 +369,8 @@ function populateSelectors() {
     DOM.selectEwa.appendChild(opt);
   }
   DOM.selectEwa.value = state.ewaProfileId;
+  DOM.selectEwa.disabled = true; // EWA locked aa:false/0.3
+  DOM.selectEwa.title = 'EWA locked: antialiased:false, filterSize:0.3';
 }
 
 function bindEvents() {
@@ -424,9 +432,20 @@ function bindEvents() {
     loadScene();
   });
 
-  window.__gameKeys=new Set();window.addEventListener('keyup',e=>window.__gameKeys.delete(e.code));
-  window.addEventListener('keydown', (e) => { window.__gameKeys.add(e.code);
+  window.__gameKeys = gameKeys;
+  window.addEventListener('keyup', (e) => gameKeys.delete(e.code));
+  const clearKeys = () => gameKeys.clear();
+  window.addEventListener('blur', clearKeys);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearKeys(); });
+  window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (MOVE_CODES.has(e.code)) {
+      gameKeys.add(e.code);
+      if (e.code.startsWith('Arrow')) e.preventDefault();
+      if (state.autoOrbit) { state.autoOrbit = false; updateOrbitButtonUI(); }
+      markDirty();
+      return;
+    }
     if (e.code === 'Space') {
       e.preventDefault();
       DOM.btnOrbit.click();
@@ -468,12 +487,31 @@ function animate(now) {
       updateAngleButtonHighlight();
       needsRender = true;
     } else {
-      const k=window.__gameKeys||new Set(),sp=(k.has('ShiftLeft')||k.has('ShiftRight')?18:6)*dt;
-      if(k.size){const f=new THREE.Vector3();camera.getWorldDirection(f);const r=new THREE.Vector3().crossVectors(f,camera.up).normalize();const m=new THREE.Vector3();
-      if(k.has('KeyW')||k.has('ArrowUp'))m.add(f);if(k.has('KeyS')||k.has('ArrowDown'))m.sub(f);
-      if(k.has('KeyD')||k.has('ArrowRight'))m.add(r);if(k.has('KeyA')||k.has('ArrowLeft'))m.sub(r);
-      if(k.has('KeyE'))m.y+=1;if(k.has('KeyQ'))m.y-=1;
-      if(m.lengthSq()){m.normalize().multiplyScalar(sp);camera.position.add(m);controls.target.add(m);state.target.copy(controls.target);needsRender=true}}
+      const k = gameKeys;
+      const sp = (k.has('ShiftLeft') || k.has('ShiftRight') ? 14 : 5.5) * dt; // game fly u/s
+      if (k.size) {
+        const f = new THREE.Vector3(); camera.getWorldDirection(f);
+        const r = new THREE.Vector3().crossVectors(f, camera.up).normalize();
+        const m = new THREE.Vector3();
+        if (k.has('KeyW') || k.has('ArrowUp')) m.add(f);
+        if (k.has('KeyS') || k.has('ArrowDown')) m.sub(f);
+        if (k.has('KeyD') || k.has('ArrowRight')) m.add(r);
+        if (k.has('KeyA') || k.has('ArrowLeft')) m.sub(r);
+        if (k.has('KeyE')) m.y += 1;
+        if (k.has('KeyQ')) m.y -= 1;
+        if (m.lengthSq()) {
+          m.normalize().multiplyScalar(sp);
+          camera.position.add(m); controls.target.add(m);
+          const groundY = envHandle ? envHandle.groundY : -1.70;
+          for (const v of [camera.position, controls.target]) {
+            v.y = Math.max(v.y, groundY + 0.12);
+            const horiz = Math.hypot(v.x, v.z);
+            if (horiz > 46) { v.x *= 46 / horiz; v.z *= 46 / horiz; }
+          }
+          state.target.copy(controls.target);
+          needsRender = true;
+        }
+      }
       const moved = controls.update();
       if (moved) {
         const dx = camera.position.x - controls.target.x;
@@ -528,7 +566,7 @@ async function loadScene() {
     state.plyComment = parsedPly.commentText;
 
     // Provenance-gated EWA selection: verify header and activate matching branch
-    const activeEwa = EWA_PROFILES[parsedPly.detectedProvenance] || EWA_PROFILES[DEFAULT_EWA_PROFILE];
+    const activeEwa = { ...(EWA_PROFILES[parsedPly.detectedProvenance] || EWA_PROFILES[DEFAULT_EWA_PROFILE]), antialiased: false, filterSize: 0.3 };
     state.ewaProfileId = activeEwa.id;
 
     setLoadingState('Uploading Float32 RGBA32F GPU textures…', 93, `${parsedPly.vertexCount.toLocaleString()} splats`);
@@ -540,9 +578,10 @@ async function loadScene() {
     }
 
     const activeQuality = QUALITY_PRESETS[state.qualityId];
-    splatMesh = new GaussianSplatMesh(parsedPly, activeEwa, activeQuality.stride);
+    splatMesh = new GaussianSplatMesh(parsedPly, activeEwa, activeQuality.stride, { envMode: ENV_MODE });
     splatMesh.onSorted = markDirty;
     scene.add(splatMesh.mesh);
+    if (envHandle) { envHandle.setProxyVisible(false); if (envInfo) envInfo.proxyVisible = false; }
 
     resizeRenderer();
 
@@ -621,6 +660,11 @@ window.__VERDANT_VIEWER__ = {
     canvasHeight: DOM.canvas.height,
     sortMs: splatMesh ? Number(splatMesh.lastSortMs.toFixed(2)) : 0,
     environment: ENV_MODE ? envInfo : null,
+    depthBits: (() => { try { const gl = DOM.canvas.getContext('webgl2'); return gl ? gl.getParameter(gl.DEPTH_BITS) : 0; } catch { return 0; } })(),
+    ewaUniforms: splatMesh ? { antialiased: splatMesh.material.uniforms.uAntialiased.value, filterSize: splatMesh.material.uniforms.uFilterSize.value, maxSceneRadius: splatMesh.material.uniforms.uMaxSceneRadius.value, envFeather: [splatMesh.material.uniforms.uEnvFeather.value.x, splatMesh.material.uniforms.uEnvFeather.value.y] } : null,
+    splatDepth: splatMesh ? { depthTest: splatMesh.material.depthTest, depthWrite: splatMesh.material.depthWrite, renderOrder: splatMesh.mesh.renderOrder } : null,
+    cameraPosition: camera ? [camera.position.x, camera.position.y, camera.position.z] : null,
+    pmremDisposed: envHandle ? envHandle.pmremDisposed : null,
     toneMapping: ENV_MODE ? 'ACESFilmic' : 'NoToneMapping',
     plyComment: state.plyComment,
     provenanceStamp: PROVENANCE.stamp

@@ -29,7 +29,7 @@ function ensureBuffers(n) {
  * In right-handed Three.js view space, viewZ = -(m20*x + m21*y + m22*z + m23) is positive depth
  * in front of the camera. Back-to-front means LARGEST positive depth FIRST (key = 65535 - quantizedDepth).
  */
-function sortSplats(viewDirX, viewDirY, viewDirZ, stride) {
+function sortSplats(viewDirX, viewDirY, viewDirZ, stride, eyeX=0, eyeY=0, eyeZ=0) {
   const t0 = performance.now();
   const pos = positions;
   const nTotal = totalCount;
@@ -46,7 +46,7 @@ function sortSplats(viewDirX, viewDirY, viewDirZ, stride) {
   let k = 0;
   for (let i = 0; i < nTotal; i += step) {
     const p3 = i * 3;
-    const d = pos[p3] * viewDirX + pos[p3 + 1] * viewDirY + pos[p3 + 2] * viewDirZ;
+    const ox=pos[p3]-eyeX, oy=pos[p3+1]-eyeY, oz=pos[p3+2]-eyeZ; const d=ox*ox+oy*oy+oz*oz; // radial camera-eye
     depths[k] = d;
     if (d < minD) minD = d;
     if (d > maxD) maxD = d;
@@ -114,7 +114,7 @@ self.onmessage = (e) => {
       msg.dx,
       msg.dy,
       msg.dz,
-      msg.stride || 1
+      msg.stride || 1, msg.eyeX||0, msg.eyeY||0, msg.eyeZ||0
     );
     self.postMessage(
       {

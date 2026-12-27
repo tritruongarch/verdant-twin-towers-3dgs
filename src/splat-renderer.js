@@ -25,6 +25,9 @@ uniform vec2 uViewport;
 uniform float uFilterSize;
 uniform float uAntialiased;
 uniform float uNear;
+uniform float uMaxSceneRadius;
+uniform vec2 uEnvFeather;
+uniform float uEnvMode;
 
 out vec2 vLocal;
 out vec4 vColor;
@@ -36,6 +39,10 @@ void main() {
 
   vec4 posAlpha = texelFetch(uPosTex, uv, 0);
   vec3 worldPos = posAlpha.xyz;
+  float sceneRadius = length(worldPos);
+  if (uEnvMode > 0.5 && sceneRadius > uMaxSceneRadius) {
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0); vColor = vec4(0.0); vLocal = vec2(0.0); return;
+  }
 
   vec4 viewPos4 = modelViewMatrix * vec4(worldPos, 1.0);
   // In Three.js right-handed view space, objects in front of camera have viewPos4.z < 0
@@ -106,6 +113,10 @@ void main() {
   float detFilt = max(aFilt * cFilt - b * b, 1e-6);
 
   float alpha = col.a;
+  if (uEnvMode > 0.5) {
+    // Feather far sky-shell splats into the procedural sky (band 1.75-2.20 in log-radius).
+    alpha *= 1.0 - 0.35 * smoothstep(uEnvFeather.x, uEnvFeather.y, log(max(sceneRadius, 1.0)));
+  }
   if (uAntialiased > 0.5) {
     // Mip-Splatting (Yu et al., CVPR 2024) screen-space alpha compensation
     float aaComp = sqrt(clamp(detOrig / detFilt, 0.0, 1.0));
@@ -200,7 +211,7 @@ export class GaussianSplatMesh {
    * @param {object} ewaProfile - { antialiased: boolean, filterSize: number }
    * @param {number} stride - 1 for 100% density (536,071 splats)
    */
-  constructor(parsed, ewaProfile, stride = 1) {
+  constructor(parsed, ewaProfile, stride = 1, opts = {}) {
     this.parsed = parsed;
     this.totalCount = parsed.vertexCount;
     this.stride = stride;
@@ -243,12 +254,15 @@ export class GaussianSplatMesh {
         uCovBTex: { value: this.covBTex },
         uColorTex: { value: this.colorTex },
         uViewport: { value: new THREE.Vector2(720, 1280) },
-        uFilterSize: { value: ewaProfile.filterSize },
-        uAntialiased: { value: ewaProfile.antialiased ? 1.0 : 0.0 },
+        uFilterSize: { value: 0.3 },
+        uAntialiased: { value: 0.0 },
+        uMaxSceneRadius: { value: 19.5 },
+        uEnvFeather: { value: new THREE.Vector2(1.75, 2.20) },
+        uEnvMode: { value: opts.envMode ? 1.0 : 0.0 },
         uNear: { value: 0.05 }
       },
       transparent: true,
-      depthTest: false,
+      depthTest: true,
       depthWrite: false,
       side: THREE.DoubleSide,
       blending: THREE.CustomBlending,
@@ -264,9 +278,11 @@ export class GaussianSplatMesh {
     this.material = material;
     this.mesh = new THREE.Mesh(geometry, material);
     this.mesh.frustumCulled = false;
+    this.mesh.renderOrder = 10;
 
     // Sorting state
     this.lastSortDir = new THREE.Vector3(0, 0, 0);
+    this.lastSortEye = new THREE.Vector3(1e9, 1e9, 1e9);
     this.lastSortStride = -1;
     this.sortPending = false;
     this.sortJobId = 0;
@@ -327,8 +343,9 @@ export class GaussianSplatMesh {
   }
 
   setEwaProfile(profile) {
-    this.material.uniforms.uFilterSize.value = profile.filterSize;
-    this.material.uniforms.uAntialiased.value = profile.antialiased ? 1.0 : 0.0;
+    // Carbon EWA lock: antialiased:false, filterSize:0.3 at every layer.
+    this.material.uniforms.uFilterSize.value = 0.3;
+    this.material.uniforms.uAntialiased.value = 0.0;
   }
 
   setStride(stride) {
@@ -346,9 +363,11 @@ export class GaussianSplatMesh {
     const dir = new THREE.Vector3();
     camera.getWorldDirection(dir);
     const dot = dir.dot(this.lastSortDir);
-    if (!force && this.lastSortStride === this.stride && dot > 0.99985) {
+    const eyeMoved = camera.position.distanceTo(this.lastSortEye);
+    if (!force && this.lastSortStride === this.stride && dot > 0.99985 && eyeMoved < 0.02) {
       return;
     }
+    this.lastSortEye.copy(camera.position);
     if (this.workerReady && this.worker) {
       if (this.sortPending && !force) return;
       this.sortPending = true;
@@ -361,6 +380,9 @@ export class GaussianSplatMesh {
         dx: dir.x,
         dy: dir.y,
         dz: dir.z,
+        eyeX: camera.position.x,
+        eyeY: camera.position.y,
+        eyeZ: camera.position.z,
         stride: this.stride
       });
     } else {
@@ -376,6 +398,7 @@ export class GaussianSplatMesh {
     const dir = new THREE.Vector3();
     camera.getWorldDirection(dir);
     this.lastSortDir.copy(dir);
+    this.lastSortEye.copy(camera.position);
     this.lastSortStride = this.stride;
 
     const pos = this.localPositions;
@@ -395,9 +418,11 @@ export class GaussianSplatMesh {
     const dx = dir.x, dy = dir.y, dz = dir.z;
 
     let k = 0;
+    const ex = camera.position.x, ey = camera.position.y, ez = camera.position.z;
     for (let i = 0; i < nTotal; i += step) {
       const p3 = i * 3;
-      const d = pos[p3] * dx + pos[p3 + 1] * dy + pos[p3 + 2] * dz;
+      const ox = pos[p3] - ex, oy = pos[p3 + 1] - ey, oz = pos[p3 + 2] - ez;
+      const d = ox * ox + oy * oy + oz * oz; // radial camera-eye distance^2
       depths[k] = d;
       if (d < minD) minD = d;
       if (d > maxD) maxD = d;
