@@ -1,0 +1,118 @@
+name: Deploy Verdant Main + V5 + V6 to GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - v6-twin-diagrid-blender-look
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Assemble and deploy GitHub Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout main (existing live site)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: mainsrc
+
+      - name: Checkout v5-twin-diagrid
+        uses: actions/checkout@v4
+        with:
+          ref: v5-twin-diagrid
+          path: v5src
+
+      - name: Checkout v6-twin-diagrid-blender-look
+        uses: actions/checkout@v4
+        with:
+          ref: v6-twin-diagrid-blender-look
+          path: v6src
+
+      - name: Assemble _site (preserve main root + add /v5/ and /v6/)
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+
+          echo "::group::Copy main root site files (excluding .git and .github)"
+          if [ ! -f mainsrc/index.html ]; then
+            echo "::error::Missing mainsrc/index.html — aborting so live site is not broken."
+            exit 1
+          fi
+          tar --exclude='.git' --exclude='.github' -cf - -C mainsrc . | tar -xf - -C _site
+          echo "::endgroup::"
+
+          echo "::group::Validate and copy v5src/dist -> _site/v5"
+          if [ ! -f v5src/dist/index.html ]; then
+            echo "::error::Missing v5src/dist/index.html"
+            exit 1
+          fi
+          if [ -e _site/v5 ]; then
+            echo "::error::_site/v5 already exists in main root — refusing to overwrite."
+            exit 1
+          fi
+          mkdir -p _site/v5
+          cp -a v5src/dist/. _site/v5/
+          echo "::endgroup::"
+
+          echo "::group::Validate and copy v6src/dist-v6 -> _site/v6"
+          if [ ! -f v6src/dist-v6/index.html ]; then
+            echo "::error::Missing v6src/dist-v6/index.html"
+            exit 1
+          fi
+          if [ -e _site/v6 ]; then
+            echo "::error::_site/v6 already exists in main root — refusing to overwrite."
+            exit 1
+          fi
+          mkdir -p _site/v6
+          cp -a v6src/dist-v6/. _site/v6/
+          echo "::endgroup::"
+
+          # Ensure .nojekyll stays present at site root
+          touch _site/.nojekyll
+
+          echo "::group::Verify assembled site and report sizes"
+          for req in _site/index.html _site/v5/index.html _site/v6/index.html; do
+            if [ ! -s "$req" ]; then
+              echo "::error::Required file missing or empty: $req"
+              exit 1
+            fi
+            echo "OK: $req ($(stat -c%s "$req") bytes)"
+          done
+          echo "--- Directory sizes ---"
+          du -sh _site _site/v5 _site/v6
+          echo "--- File counts ---"
+          echo "root+all: $(find _site -type f | wc -l) files"
+          echo "v5:       $(find _site/v5 -type f | wc -l) files"
+          echo "v6:       $(find _site/v6 -type f | wc -l) files"
+          echo "--- Largest 10 files ---"
+          find _site -type f -printf '%s\t%p\n' | sort -nr | head -n 10
+          echo "--- Verify root index.html matches main ---"
+          cmp -s mainsrc/index.html _site/index.html
+          echo "OK: _site/index.html is byte-identical to main:index.html"
+          echo "::endgroup::"
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
