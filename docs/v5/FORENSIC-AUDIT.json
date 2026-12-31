@@ -1,0 +1,358 @@
+{
+  "schema": "verdant-v5-forensic-audit-v1",
+  "generated_utc": "2026-12-31T14:50:00Z",
+  "repo": "tritruongarch/verdant-twin-towers-3dgs",
+  "base_commit_main": "fb3a2c08b26bc1366f16baab758f17637544c997",
+  "v5_branch": "v5-twin-diagrid",
+  "target_cf_pages_project": "tritruongarch-twin-diagrid-v5",
+  "target_url": "https://tritruongarch-twin-diagrid-v5.pages.dev/",
+  "dns_precheck_status": "NXDOMAIN (free as of 2026-12-31)",
+  "selected_v5_baseline": {
+    "path": "v5/assets/baseline/v4-baseline-500k.kspl",
+    "origin": "tritruongarch/tritruongarch.github.io@main:twin-diagrid-eco-towers-v4.html#<script id=v4-ksplat-b64>",
+    "bytes": 10000064,
+    "mib": 9.5368,
+    "splat_count": 500000,
+    "format": "KSPL v1 (64B header, 20B/splat stride, signed-log u16 pos + u16 scale + u8 quat + u8 RGBA)",
+    "sha256": "07366394b4ac104e256f00875f5afadb834ce513d9cae52fe7559444abece1dc",
+    "md5": "44ba9147843165cf3cce6a4685765abf",
+    "why_selected": [
+      "Literally the V4 twin-diagrid ~500k splat rough baseline (500,000 exact).",
+      "9.537 MiB decoded \u2014 well below 20 MiB target, 22 MiB hard limit, and 25 MiB Cloudflare Pages cap (whereas assets/verdant-twin-towers.ply is 34.765 MiB raw).",
+      "Spatially registered to the V4 twin-oval diagrid tower frame (1.32:1 ratio, H_TALL=200, SPLAT_SCALE=0.745, 1 parabolic skybridge, 7-tier green podium).",
+      "Leaves all existing verdant-twin-towers-3dgs files (v2/v3/rev-p06c-demo-v2/536k PLY) 100% untouched."
+    ]
+  },
+  "discrepancy_reconciliation": {
+    "notes_800k_pack": "rev-p06-v4b.html references assets/revp06v4b/scene-v4b-800k.compressed.ply (20,225,923 B = 19.289 MiB, 800,000 splats, SplatRenderMode: mip).",
+    "notes_13_65_mib": "twin-diagrid-eco-towers-v4.html is 14,568,394 B (13.894 MiB) total HTML; its base64-encoded KSPL payload (#v4-ksplat-b64) is 13,333,420 B (12.716 MiB), which decodes to 10,000,064 B (9.537 MiB) / exact 500,000 splats.",
+    "repo_536k_ply": "verdant-twin-towers-3dgs/assets/verdant-twin-towers.ply is 36,453,392 B (34.765 MiB) / exact 536,071 pseudo-3DGS splats (uncompressed float32 PLY, exceeds 20/22/25 MiB deploy limits if shipped raw).",
+    "sibling_540k_mcmc": "diagrid-twin-towers-3dgs holds a separate 540,000-Gaussian MCMC 30k-iter asset (35.02 MiB PLY, 16.48 MiB .splat; PSNR 29.38 dB, SSIM 0.9607)."
+  },
+  "local_artifacts": [
+    {
+      "path": "assets/verdant-twin-towers.ply",
+      "role": "v2/v3/neon repo hero PLY (536,071 pseudo-3DGS)",
+      "format": "binary_little_endian PLY",
+      "bytes": 36453392,
+      "mib": 34.7647,
+      "splat_count": 536071,
+      "sha256": "184829c7b5f93ee5171b13de96721bca9ee6eea210cacc12ccfa3039766147c4",
+      "md5": "0e2f2dd1f2e4c885d97f3b3c179e6fca",
+      "immutable_protected": true
+    },
+    {
+      "path": "assets/verdant-reference.mp4",
+      "role": "v2/v3 reference orbit video",
+      "format": "MP4",
+      "bytes": 6325229,
+      "mib": 6.0322,
+      "splat_count": null,
+      "sha256": "164912c04e889604c7d925747bf12856115bc9c5267bf85e03e7f389009e72e2",
+      "md5": "eec21565eadda92acfbe7a967a9a0faa",
+      "immutable_protected": true
+    },
+    {
+      "path": "assets/verdant-reference-poster.jpg",
+      "role": "v2/v3 reference poster",
+      "format": "JPEG",
+      "bytes": 241190,
+      "mib": 0.23,
+      "splat_count": null,
+      "sha256": "55adc3adcdd528a683190f92e97ec680a1e1861df7f6e3e72a4e170e8b8f31a6",
+      "md5": "51af533f1eb04ea76e26ede4ad74f6c2",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/assets/scene-p06c.v1.compressed.ply",
+      "role": "rev-p06c-demo-v2 desktop compressed PLY",
+      "format": "compressed PLY (splat-transform 3.13.1)",
+      "bytes": 8265342,
+      "mib": 7.8824,
+      "splat_count": 134846,
+      "sha256": "77a2d850b11ae64e782ba811d71f292558d510361f332ac78670eb3aaae403fa",
+      "md5": "fa72474fa514d98917eaa35d8234f57e",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/assets/scene-p06c.v1.spz",
+      "role": "rev-p06c-demo-v2 desktop SPZ v4",
+      "format": "SPZ v4 (NGSP)",
+      "bytes": 4069812,
+      "mib": 3.8813,
+      "splat_count": 134846,
+      "sha256": "61d7af99820b6a5f9b6d56caeb10991b040a17e559ac7b3a10c2c619018f85ba",
+      "md5": "04df2a010a69fb5e95a4d82e403cdd00",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/assets/scene-p06c-mobile.v1.compressed.ply",
+      "role": "rev-p06c-demo-v2 mobile compressed PLY",
+      "format": "compressed PLY (splat-transform 3.13.1)",
+      "bytes": 4133601,
+      "mib": 3.9421,
+      "splat_count": 67423,
+      "sha256": "8de16e6b31fdb34961b773476ede992fea372ecae094ad36b4a7fd2225c56b19",
+      "md5": "e1a61b2d5acb7a1418bdf3b8954e6ca4",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/assets/scene-p06c-mobile.v1.spz",
+      "role": "rev-p06c-demo-v2 mobile SPZ v4",
+      "format": "SPZ v4 (NGSP)",
+      "bytes": 1999649,
+      "mib": 1.907,
+      "splat_count": 67423,
+      "sha256": "520bd3038f05a86163954cc602b2d6a3f0cd78992ca26fa470308c85ac6c673a",
+      "md5": "b8ac9d3698ae611860120fb932778cd4",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/assets/scene-p06b.v1.sog",
+      "role": "rev-p06c-demo-v2 p06b SOG v3",
+      "format": "SOG v3 zip",
+      "bytes": 1564863,
+      "mib": 1.4924,
+      "splat_count": 127141,
+      "sha256": "0a48600c8f44e40ebba3cebb85a0564fab62f1e6d6f9479faba61f0e2ef99039",
+      "md5": "c5b8c75d9d8d86525eb02ca597d30a96",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/assets/collision-p06b.v1.glb",
+      "role": "rev-p06c-demo-v2 collision mesh",
+      "format": "GLB",
+      "bytes": 287868,
+      "mib": 0.2745,
+      "splat_count": null,
+      "sha256": "37bafc39af3989b8d980d20b78eb7b0c93608f63c5368bc55a2a0081675723e8",
+      "md5": "342e95a9fa1a837b95774b1915680c53",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/assets/index-B9t7zFwP.js",
+      "role": "rev-p06c-demo-v2 PlayCanvas bundle",
+      "format": "JS",
+      "bytes": 2137368,
+      "mib": 2.0384,
+      "splat_count": null,
+      "sha256": "c8d291865c086840b5c6ecdd4e81dccd3e4aeb2b93cb4e5283dc7ee401b0b18a",
+      "md5": "d94a9710c7f8b7201319aa4efb2e349a",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/context-city.js",
+      "role": "rev-p06c-demo-v2 procedural city context",
+      "format": "JS",
+      "bytes": 5281,
+      "mib": 0.005,
+      "splat_count": null,
+      "sha256": "c89338a850436ae5dbf4e3fd79c4f492c4ce1efdebeae3c689eab762ab2f8c7f",
+      "md5": "c5aed306843fcadf9af8f879b61cf9bc",
+      "immutable_protected": true
+    },
+    {
+      "path": "rev-p06c-demo-v2/index.html",
+      "role": "rev-p06c-demo-v2 entry HTML",
+      "format": "HTML",
+      "bytes": 12615,
+      "mib": 0.012,
+      "splat_count": null,
+      "sha256": "ada74201aad4550264354c2a38049f712d304fe4962526863b0bec73cb4078d4",
+      "md5": "ce94a033e48493467f7443f1b9e5b8c5",
+      "immutable_protected": true
+    },
+    {
+      "path": "index.html",
+      "role": "main viewer HTML (Three.js r188)",
+      "format": "HTML",
+      "bytes": 7080,
+      "mib": 0.0068,
+      "splat_count": null,
+      "sha256": "3db602b1fe837306d6ea8e5983aba910443b209c91daa1491304eda41e0547cf",
+      "md5": "a6d6c2557547f93e5af97f6daaeb68fe",
+      "immutable_protected": true
+    },
+    {
+      "path": "photoreal.html",
+      "role": "photoreal viewer HTML",
+      "format": "HTML",
+      "bytes": 11107,
+      "mib": 0.0106,
+      "splat_count": null,
+      "sha256": "733f1df09585f920bc61cabbc71a07717ed1337b530be6d03e6a5a0fb46654f0",
+      "md5": "853d9a148aec03dee49761d9782bca35",
+      "immutable_protected": true
+    },
+    {
+      "path": "neon.html",
+      "role": "Gemini Canvas Neon source HTML",
+      "format": "HTML",
+      "bytes": 149350,
+      "mib": 0.1424,
+      "splat_count": null,
+      "sha256": "91c6aaea31228f273a197f85e84a3ecdf9874a72a20b045fdd0793209b3fe41d",
+      "md5": "4c0573c62b29a2ea06b3071e865a2300",
+      "immutable_protected": true
+    },
+    {
+      "path": "architect.html",
+      "role": "Web3 Architect UI HTML",
+      "format": "HTML",
+      "bytes": 7869,
+      "mib": 0.0075,
+      "splat_count": null,
+      "sha256": "44e1bd900f2cd426e6ecbf977b2d745a79ff108127db359f78e42b25b057740b",
+      "md5": "af27df1ac5e2d83654b0be2258043273",
+      "immutable_protected": true
+    },
+    {
+      "path": "credits.html",
+      "role": "credits and license notice HTML",
+      "format": "HTML",
+      "bytes": 4580,
+      "mib": 0.0044,
+      "splat_count": null,
+      "sha256": "8a9c4094454a2011e93ac32b054764cb83d8456aa508aa3f6727f73ff4d292c6",
+      "md5": "9a00c3a53f85f6f93828148d8581d22b",
+      "immutable_protected": true
+    },
+    {
+      "path": "v5/assets/baseline/v4-baseline-500k.kspl",
+      "role": "V5 IMMUTABLE BASELINE (decoded bit-identically from twin-diagrid-eco-towers-v4.html#v4-ksplat-b64)",
+      "format": "KSPL v1 (stride=20, 64B header)",
+      "bytes": 10000064,
+      "mib": 9.5368,
+      "splat_count": 500000,
+      "sha256": "07366394b4ac104e256f00875f5afadb834ce513d9cae52fe7559444abece1dc",
+      "md5": "44ba9147843165cf3cce6a4685765abf",
+      "immutable_protected": true
+    },
+    {
+      "path": "v5/assets/baseline/v4-city-texture.jpg",
+      "role": "V4 city ground texture (decoded from #v4-city-b64)",
+      "format": "JPEG",
+      "bytes": 372614,
+      "mib": 0.3554,
+      "splat_count": null,
+      "sha256": "33029ad354f29458c8c55e85c13e849eb8a95a1237b44e8d32979257912888b8",
+      "md5": "a3343c8446da9659851d6af60fe6027d",
+      "immutable_protected": true
+    },
+    {
+      "path": "v5/assets/env/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+      "role": "Poly Haven CC0 HDRI 1k",
+      "format": "Radiance RGBE HDR",
+      "bytes": 1435119,
+      "mib": 1.3686,
+      "splat_count": null,
+      "sha256": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798",
+      "md5": "c69498687e876bf68d2a8b8a62234eb9",
+      "immutable_protected": true
+    },
+    {
+      "path": "v5/assets/env/kloofendal_48d_partly_cloudy_puresky_2k.jpg",
+      "role": "Poly Haven CC0 sky JPG 2k",
+      "format": "JPEG",
+      "bytes": 137700,
+      "mib": 0.1313,
+      "splat_count": null,
+      "sha256": "0082b26ac03ae07bf0d26d087b0c373a937e8d4e441ca5ee0b280362b71b67ae",
+      "md5": "9186be997aa5dc5eb819c0a23a16f3a8",
+      "immutable_protected": true
+    },
+    {
+      "path": "v5/vendor/jolt/jolt-physics.wasm.js",
+      "role": "jolt-physics@1.1.2 WASM loader (MIT)",
+      "format": "JS",
+      "bytes": 970094,
+      "mib": 0.9252,
+      "splat_count": null,
+      "sha256": "dbf26c49be76946b9f881961862512d2dafed687a36a8314e140c7c09c18ef6d",
+      "md5": "57a8e44633d118e25de7e3f3e7acb944",
+      "immutable_protected": false
+    },
+    {
+      "path": "v5/vendor/jolt/jolt-physics.wasm.wasm",
+      "role": "jolt-physics@1.1.2 WASM binary (MIT)",
+      "format": "WASM",
+      "bytes": 2027832,
+      "mib": 1.9339,
+      "splat_count": null,
+      "sha256": "13de99d6b111f8a9ed934d39bfa9093ea767e05a2cc1b30ff1025d5f175b5080",
+      "md5": "044e2031bb3c330b175a780f820e3eb3",
+      "immutable_protected": false
+    },
+    {
+      "path": "v5/vendor/jolt/LICENSE",
+      "role": "jolt-physics@1.1.2 MIT license",
+      "format": "TXT",
+      "bytes": 1074,
+      "mib": 0.001,
+      "splat_count": null,
+      "sha256": "9907e3cd4976e88e7b4d8aee1a035ffa7d3ebe84993d00b6b273f716c74b794c",
+      "md5": "0b034be2d79a716514dbc0b266fd8fe3",
+      "immutable_protected": false
+    }
+  ],
+  "remote_references": [
+    {
+      "repo": "tritruongarch/tritruongarch.github.io",
+      "path": "twin-diagrid-eco-towers-v2.html",
+      "role": "V2 twin-diagrid viewer",
+      "bytes": 1375638,
+      "mib": 1.3119,
+      "splat_count": null,
+      "sha256": "c437f986e23c03388c57895bd638eec90d26b79f910a417f77c8d01437e77970"
+    },
+    {
+      "repo": "tritruongarch/tritruongarch.github.io",
+      "path": "twin-diagrid-eco-towers-v3.html",
+      "role": "V3 twin-diagrid viewer",
+      "bytes": 1388050,
+      "mib": 1.3237,
+      "splat_count": null,
+      "sha256": "5d9981e94070d5f17f3a297f24b5559b3329f23bc0e51cda49dbbb53b1b6537f"
+    },
+    {
+      "repo": "tritruongarch/tritruongarch.github.io",
+      "path": "twin-diagrid-eco-towers-v4.html",
+      "role": "V4 unified twin-diagrid HTML (contains embedded v4-ksplat-b64 500k)",
+      "bytes": 14568394,
+      "mib": 13.8935,
+      "splat_count": 500000,
+      "sha256": "475a9952ff8e7d25d8b07c8d8c2555ceae70cc1e9c3101222125c63995de959c",
+      "embedded_ksplat_b64_bytes": 13333420,
+      "embedded_ksplat_decoded_bytes": 10000064,
+      "embedded_ksplat_decoded_sha256": "07366394b4ac104e256f00875f5afadb834ce513d9cae52fe7559444abece1dc"
+    },
+    {
+      "repo": "tritruongarch/tritruongarch.github.io",
+      "path": "assets/revp06v4b/scene-v4b-800k.compressed.ply",
+      "role": "Rev P06-c V4b hybrid 800k compressed PLY (Mip-Splatting mode)",
+      "bytes": 20225923,
+      "mib": 19.2889,
+      "splat_count": 800000,
+      "git_blob_sha": "c3400af396041eef481aa408949398910d3d2b4c",
+      "sha256": "unverified_remote_partial_range_read"
+    },
+    {
+      "repo": "tritruongarch/diagrid-twin-towers-3dgs",
+      "path": "diagrid-twin-towers-3dgs.ply",
+      "role": "MCMC 30k-iter trained diagrid twin towers PLY (PSNR 29.38 dB, SSIM 0.9607)",
+      "bytes": 36720416,
+      "mib": 35.0193,
+      "splat_count": 540000,
+      "sha256": "unverified_remote_metadata_only"
+    },
+    {
+      "repo": "tritruongarch/diagrid-twin-towers-3dgs",
+      "path": "diagrid-twin-towers-3dgs.splat",
+      "role": "MCMC 30k-iter trained diagrid twin towers .splat",
+      "bytes": 17280000,
+      "mib": 16.4795,
+      "splat_count": 540000,
+      "sha256": "unverified_remote_metadata_only"
+    }
+  ]
+}

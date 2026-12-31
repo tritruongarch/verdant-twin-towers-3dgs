@@ -1,0 +1,31 @@
+{
+  "schema": "standing-sources-v5-polyhaven-provenance-v1",
+  "verified_date": "2026-12-31",
+  "policy": "CC0 individual assets only; NO scraping, crawling, or bulk downloading. Website logos/renders/text excluded from CC0.",
+  "assets": [
+    {
+      "asset_name_or_id": "kloofendal_48d_partly_cloudy_puresky (HDRI 1k)",
+      "asset_type": "HDRI",
+      "asset_page_url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "author_or_source": "Greg Zaal (Original), Jarod Guest (Sky edits)",
+      "license": "CC0",
+      "access_or_download_date": "2026-12-31",
+      "version_resolution_format": "1k Radiance RGBE .hdr (1024x512)",
+      "checksum": "sha256:fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798 | md5:c69498687e876bf68d2a8b8a62234eb9",
+      "repo_path": "v5/assets/env/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+      "usage_location": "v5/src/environment-v5.js (PMREM IBL reflections for PBR diagrid, glass & water)"
+    },
+    {
+      "asset_name_or_id": "kloofendal_48d_partly_cloudy_puresky (Tonemapped Sky JPG 2k)",
+      "asset_type": "HDRI",
+      "asset_page_url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "author_or_source": "Greg Zaal (Original), Jarod Guest (Sky edits)",
+      "license": "CC0",
+      "access_or_download_date": "2026-12-31",
+      "version_resolution_format": "2k Tonemapped JPEG (2048x1024)",
+      "checksum": "sha256:0082b26ac03ae07bf0d26d087b0c373a937e8d4e441ca5ee0b280362b71b67ae | md5:9186be997aa5dc5eb819c0a23a16f3a8",
+      "repo_path": "v5/assets/env/kloofendal_48d_partly_cloudy_puresky_2k.jpg",
+      "usage_location": "v5/src/environment-v5.js (Sky dome visual backdrop, fallback if HDR skipped on Low tier)"
+    }
+  ]
+}
