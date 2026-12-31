@@ -1,0 +1,273 @@
+{
+  "schema": "verdant-v5-deploy-manifest-v1",
+  "project": "tritruongarch-twin-diagrid-v5",
+  "target_url": "https://tritruongarch-twin-diagrid-v5.pages.dev/",
+  "file_count": 28,
+  "total_bytes": 17501257,
+  "total_mib": 16.6905,
+  "total_gzip_bytes": 11775562,
+  "total_gzip_mib": 11.2301,
+  "largest_file": {
+    "path": "assets/baseline/v4-baseline-500k.kspl",
+    "bytes": 10000064,
+    "mib": 9.5368
+  },
+  "target_per_file_mib": 20.0,
+  "hard_per_file_mib": 22.0,
+  "cf_pages_limit_mib": 25.0,
+  "all_pass": true,
+  "files": [
+    {
+      "path": "assets/baseline/v4-baseline-500k.kspl",
+      "bytes": 10000064,
+      "mib": 9.5368,
+      "gzip_bytes": 8797435,
+      "gzip_mib": 8.3899,
+      "sha256": "07366394b4ac104e256f00875f5afadb834ce513d9cae52fe7559444abece1dc",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "vendor/jolt/jolt-physics.wasm.wasm",
+      "bytes": 2027832,
+      "mib": 1.9339,
+      "gzip_bytes": 748504,
+      "gzip_mib": 0.7138,
+      "sha256": "13de99d6b111f8a9ed934d39bfa9093ea767e05a2cc1b30ff1025d5f175b5080",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "vendor/three-0.188.0/build/three.core.js",
+      "bytes": 1500994,
+      "mib": 1.4315,
+      "gzip_bytes": 298443,
+      "gzip_mib": 0.2846,
+      "sha256": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "assets/env/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+      "bytes": 1435119,
+      "mib": 1.3686,
+      "gzip_bytes": 954139,
+      "gzip_mib": 0.9099,
+      "sha256": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "vendor/jolt/jolt-physics.wasm.js",
+      "bytes": 970094,
+      "mib": 0.9252,
+      "gzip_bytes": 137026,
+      "gzip_mib": 0.1307,
+      "sha256": "dbf26c49be76946b9f881961862512d2dafed687a36a8314e140c7c09c18ef6d",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "vendor/three-0.188.0/build/three.module.js",
+      "bytes": 675006,
+      "mib": 0.6437,
+      "gzip_bytes": 134653,
+      "gzip_mib": 0.1284,
+      "sha256": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "assets/baseline/v4-city-texture.jpg",
+      "bytes": 372614,
+      "mib": 0.3554,
+      "gzip_bytes": 372702,
+      "gzip_mib": 0.3554,
+      "sha256": "33029ad354f29458c8c55e85c13e849eb8a95a1237b44e8d32979257912888b8",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "assets/refined/v5-refinement-patch.bin",
+      "bytes": 197296,
+      "mib": 0.1882,
+      "gzip_bytes": 141303,
+      "gzip_mib": 0.1348,
+      "sha256": "19b4b4b6a47d0e563b77576fc1bcb8f3b3bcfdaa2a8f644cde792075bc82a8ca",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "assets/env/kloofendal_48d_partly_cloudy_puresky_2k.jpg",
+      "bytes": 137700,
+      "mib": 0.1313,
+      "gzip_bytes": 136140,
+      "gzip_mib": 0.1298,
+      "sha256": "0082b26ac03ae07bf0d26d087b0c373a937e8d4e441ca5ee0b280362b71b67ae",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "vendor/three-0.188.0/examples/jsm/controls/OrbitControls.js",
+      "bytes": 41008,
+      "mib": 0.0391,
+      "gzip_bytes": 8548,
+      "gzip_mib": 0.0082,
+      "sha256": "8801a6fbfe0775849c8f2abb0708c102517168520a777ee91c7770d8fa03de01",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/main-v5.js",
+      "bytes": 31096,
+      "mib": 0.0297,
+      "gzip_bytes": 9443,
+      "gzip_mib": 0.009,
+      "sha256": "28d330058eb12964c0647be9d827c7610df7670f3f5c44f62ba50646e8da6b38",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/diagrid-pbr-v5.js",
+      "bytes": 19021,
+      "mib": 0.0181,
+      "gzip_bytes": 5557,
+      "gzip_mib": 0.0053,
+      "sha256": "ac1e7fd965cd56be2c11a143694ee2a1661ad80d8006f680ca85ef1a01234c49",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/jolt-destruction-v5.js",
+      "bytes": 16586,
+      "mib": 0.0158,
+      "gzip_bytes": 5052,
+      "gzip_mib": 0.0048,
+      "sha256": "cb3f1b6a5ea9b7b6f84227152b41c2e1ef8c03378792703a1294a2e06790df00",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/splat-renderer-v5.js",
+      "bytes": 14223,
+      "mib": 0.0136,
+      "gzip_bytes": 4412,
+      "gzip_mib": 0.0042,
+      "sha256": "c50bd9336860ebdabb03df147778c60d6cbbf9b5b3af87a5eb4d05e8b1fc2d01",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/environment-v5.js",
+      "bytes": 12128,
+      "mib": 0.0116,
+      "gzip_bytes": 4095,
+      "gzip_mib": 0.0039,
+      "sha256": "5bdb35d9878313943d523eca4e97e4a1c644ff1e205b6d1c0c314b18df971456",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 8386,
+      "mib": 0.008,
+      "gzip_bytes": 2473,
+      "gzip_mib": 0.0024,
+      "sha256": "e498087cb713269d9081b7fa0bc2be6c484a5b91ce7b637dc522e46129988251",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "index.html",
+      "bytes": 7799,
+      "mib": 0.0074,
+      "gzip_bytes": 2679,
+      "gzip_mib": 0.0026,
+      "sha256": "80ad3d3a22ca7b8ca5cfbb4c344bbe8d16a2feb7b489f5e23f4f47feccbf5b19",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/kspl-loader.js",
+      "bytes": 6267,
+      "mib": 0.006,
+      "gzip_bytes": 2052,
+      "gzip_mib": 0.002,
+      "sha256": "d5c36f04d167f29218a6d250c1e541754ddf3a03ec73adef374c6fdf8b44d092",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/config-v5.js",
+      "bytes": 5592,
+      "mib": 0.0053,
+      "gzip_bytes": 2350,
+      "gzip_mib": 0.0022,
+      "sha256": "401ad3c045e585ad8ca62dcc4c8fe4c81126831cf11b03d81fc577afc6b2d9b6",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/postfx-v5.js",
+      "bytes": 5296,
+      "mib": 0.0051,
+      "gzip_bytes": 1847,
+      "gzip_mib": 0.0018,
+      "sha256": "3b05c77e2b8cd98342c140f6166e4bb59a319dd717ff1e425d8779e373cf3c0f",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/audio-v5.js",
+      "bytes": 4242,
+      "mib": 0.004,
+      "gzip_bytes": 1457,
+      "gzip_mib": 0.0014,
+      "sha256": "a587b4435b27cba492467c9df397ce13fb6033d80ccad86672fdbe2a1329bd05",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/rgbe-loader.js",
+      "bytes": 3553,
+      "mib": 0.0034,
+      "gzip_bytes": 1377,
+      "gzip_mib": 0.0013,
+      "sha256": "caef13cc55c00ca2376d9e7bb74b465c1640910b607ee049c3debbcf8668b993",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/sort-worker-v5.js",
+      "bytes": 3441,
+      "mib": 0.0033,
+      "gzip_bytes": 1204,
+      "gzip_mib": 0.0011,
+      "sha256": "c57dc1bd41fdf66ebcd0b75febc8e51cda275cb374253c4ae618333c2c309b19",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "cameras.json",
+      "bytes": 2659,
+      "mib": 0.0025,
+      "gzip_bytes": 1017,
+      "gzip_mib": 0.001,
+      "sha256": "1857662e80d1e51ff2bd9af70b3cdffd348cf77b8d9d436be2a58c75b9e1517b",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "assets/refined/edit-masks.json",
+      "bytes": 1207,
+      "mib": 0.0012,
+      "gzip_bytes": 519,
+      "gzip_mib": 0.0005,
+      "sha256": "fef8b0492912499d4686433615257edbfc4a66607090596cd8d3df9b4092babc",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "vendor/jolt/LICENSE",
+      "bytes": 1074,
+      "mib": 0.001,
+      "gzip_bytes": 651,
+      "gzip_mib": 0.0006,
+      "sha256": "9907e3cd4976e88e7b4d8aee1a035ffa7d3ebe84993d00b6b273f716c74b794c",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "_headers",
+      "bytes": 590,
+      "mib": 0.0006,
+      "gzip_bytes": 248,
+      "gzip_mib": 0.0002,
+      "sha256": "a0a9d5e755e23d0af207104d3f17afa78131ba973fd98a5de6fdd67029d9aada",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 370,
+      "mib": 0.0004,
+      "gzip_bytes": 236,
+      "gzip_mib": 0.0002,
+      "sha256": "b23c6a11c7e7c410416beb23a43c6ec37587adaf42ed9469e78ceebd493a6913",
+      "budget_status": "PASS"
+    }
+  ]
+}

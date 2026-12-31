@@ -1,0 +1,140 @@
+{
+  "telemetry": {
+    "ready": true,
+    "mode": "phase2",
+    "threeRevision": "188",
+    "splatsTotal": 500000,
+    "splatsActive": 500000,
+    "patchedCount": 5480,
+    "tierId": "high",
+    "moodId": "day",
+    "postFx": "off",
+    "env": null,
+    "pbr": null,
+    "jolt": null,
+    "audio": {
+      "unlocked": false,
+      "muted": false
+    },
+    "gpu": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "isSoftware": true
+    },
+    "loadMs": 366,
+    "fps": 0,
+    "consoleErrors": []
+  },
+  "all_pass": true,
+  "metrics": [
+    {
+      "camera": "cam01_hero",
+      "outside_area_pct": 88.87,
+      "ssim_outside_mean": 1.0,
+      "ssim_outside_min": 1.0,
+      "inside_mean_abs_diff": 8.013,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    },
+    {
+      "camera": "cam02_both_towers",
+      "outside_area_pct": 91.02,
+      "ssim_outside_mean": 1.0,
+      "ssim_outside_min": 1.0,
+      "inside_mean_abs_diff": 8.537,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    },
+    {
+      "camera": "cam03_diagrid_closeup",
+      "outside_area_pct": 25.62,
+      "ssim_outside_mean": 1.0,
+      "ssim_outside_min": 1.0,
+      "inside_mean_abs_diff": 9.927,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    },
+    {
+      "camera": "cam04_glass_closeup",
+      "outside_area_pct": 0.0,
+      "ssim_outside_mean": 0.950196,
+      "ssim_outside_min": -0.219765,
+      "inside_mean_abs_diff": 7.699,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    },
+    {
+      "camera": "cam05_street",
+      "outside_area_pct": 73.12,
+      "ssim_outside_mean": 1.0,
+      "ssim_outside_min": 1.0,
+      "inside_mean_abs_diff": 10.356,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    },
+    {
+      "camera": "cam06_aerial",
+      "outside_area_pct": 90.59,
+      "ssim_outside_mean": 1.0,
+      "ssim_outside_min": 1.0,
+      "inside_mean_abs_diff": 6.14,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    },
+    {
+      "camera": "cam07_interior_facing",
+      "outside_area_pct": 13.17,
+      "ssim_outside_mean": 1.0,
+      "ssim_outside_min": 1.0,
+      "inside_mean_abs_diff": 3.908,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    },
+    {
+      "camera": "cam08_skyline",
+      "outside_area_pct": 89.6,
+      "ssim_outside_mean": 1.0,
+      "ssim_outside_min": 1.0,
+      "inside_mean_abs_diff": 8.609,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    },
+    {
+      "camera": "cam09_side_elevation",
+      "outside_area_pct": 92.63,
+      "ssim_outside_mean": 1.0,
+      "ssim_outside_min": 1.0,
+      "inside_mean_abs_diff": 8.581,
+      "mean_edge_shift_px": 0.0,
+      "p99_edge_shift_px": 0.0,
+      "max_luma_diff": 0.0,
+      "changed_pixel_pct": 0.0,
+      "pass": true
+    }
+  ],
+  "errors": []
+}

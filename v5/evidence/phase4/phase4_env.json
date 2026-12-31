@@ -1,0 +1,51 @@
+{
+  "telemetry": {
+    "ready": true,
+    "mode": "phase4",
+    "threeRevision": "188",
+    "splatsTotal": 500000,
+    "splatsActive": 500000,
+    "patchedCount": 5480,
+    "tierId": "high",
+    "moodId": "day",
+    "postFx": "full",
+    "env": {
+      "hdrLoaded": true,
+      "skyLoaded": true,
+      "mood": "day",
+      "polyHavenAsset": "kloofendal_48d_partly_cloudy_puresky (CC0)",
+      "shadowsEnabled": true
+    },
+    "pbr": {
+      "struts": 2010,
+      "nodes": 550,
+      "slabs": 26,
+      "trees": 680
+    },
+    "jolt": null,
+    "audio": {
+      "unlocked": false,
+      "muted": false
+    },
+    "gpu": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "isSoftware": true
+    },
+    "loadMs": 1003,
+    "fps": 0,
+    "consoleErrors": []
+  },
+  "hashes": {
+    "cam01_hero.png": "0120f5b26a06e53006a3c669cd0cc5ce3b51c8834ca092b21dde78aae6d8e55e",
+    "cam02_both_towers.png": "532a3cd1a29a9320bad260b6d3afd1db2a5ac6e3b5eaa59afddb8bafcf4c5749",
+    "cam03_diagrid_closeup.png": "e130b3c630edce796ce34cfddccd5f4491551d953e083c4cd1c394639e165649",
+    "cam04_glass_closeup.png": "bc40035b54e329644ec3c31cfad2da5de95df28cb6f41e644339c9e5f3a27eac",
+    "cam05_street.png": "cca636089e9607739a5658d28dd50a1e869ab86e92fd795b286e9f364c2cc62d",
+    "cam06_aerial.png": "5e11691a313d0911c4463c1d97c2ff3a760ec0cb4c643ae0be6faa81b7f49aad",
+    "cam07_interior_facing.png": "25537ec0848146e7f68ecbccef3f768727e9115f938c7372f1ae38135b9d32a4",
+    "cam08_skyline.png": "66909b5adc543130b3c916caf17c8743ab91a4b92c597f4c1780aaff4346d1fc",
+    "cam09_side_elevation.png": "a518abcfb0b11f916490fe9cff7703abd414e4aad2354b85fe04bd730e1990ee"
+  },
+  "errors": []
+}

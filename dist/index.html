@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Twin Diagrid Eco-Towers · V5 (3DGS + PBR + CC0 IBL + Jolt)</title>
+  <meta name="description" content="Twin Diagrid Eco-Towers V5: immutable V4 500k KSPL baseline, selective diagrid refinement, registered PBR diagrid/glass, Poly Haven CC0 HDRI, Jolt non-structural destruction, PostFX, WebAudio and adaptive quality. Concept L3-C · NOT FOR CONSTRUCTION." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three-0.188.0/build/three.module.js",
+        "three/addons/": "./vendor/three-0.188.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" data-ready="false" data-three-pin="0.188.0">
+    <canvas id="v5-canvas" aria-label="Twin Diagrid Eco-Towers V5 interactive 3D Gaussian Splatting and PBR viewport"></canvas>
+
+    <!-- Loading Progress Overlay -->
+    <div id="loader" role="status" aria-live="polite">
+      <div class="loader-card">
+        <div class="loader-eyebrow">VERDANT TWIN TOWERS · V5</div>
+        <h1>Twin Diagrid Eco-Towers</h1>
+        <p id="load-stage" class="loader-stage">Initializing Three.js r188 WebGL2…</p>
+        <div class="progress-track" aria-hidden="true">
+          <div id="load-bar" class="progress-fill"></div>
+        </div>
+        <p id="load-meta" class="loader-meta">Preparing 500k KSPL baseline…</p>
+        <p class="loader-stamp">Concept L3-C · Dimensions TBD [UNVERIFIED — DO NOT LOCK] · NOT FOR CONSTRUCTION</p>
+      </div>
+    </div>
+
+    <!-- Fatal Error Overlay -->
+    <div id="error-box" class="hidden" role="alert">
+      <div class="loader-card">
+        <h2>Scene Load Error</h2>
+        <p id="error-msg"></p>
+        <button type="button" class="chip active" onclick="location.reload()">Reload</button>
+      </div>
+    </div>
+
+    <!-- Top Brand & Telemetry Chrome -->
+    <header class="top-bar ui-chrome">
+      <div class="brand-card">
+        <div class="brand-row">
+          <h1 class="brand-title">Twin Diagrid Eco-Towers · V5</h1>
+          <span id="tier-pill" class="badge">High · Auto</span>
+        </div>
+        <p class="brand-sub">500k KSPL Baseline + PBR Diagrid · CC0 IBL · Jolt Plaza Physics · Concept L3-C · NOT FOR CONSTRUCTION</p>
+      </div>
+
+      <div id="fps-pill" class="telemetry-pill" aria-live="off">
+        <span id="fps-val" class="mono accent">— FPS</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="mono"><span id="splat-stat">500,000</span> splats</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span class="mono" id="jolt-stat">standby</span>
+      </div>
+    </header>
+
+    <!-- Collapsible Settings Drawer -->
+    <aside id="drawer" class="drawer ui-chrome hidden" aria-label="V5 scene settings">
+      <div class="drawer-head">
+        <span>Scene &amp; Quality Controls</span>
+      </div>
+      <div class="field">
+        <label for="sel-quality">Quality Tier</label>
+        <select id="sel-quality">
+          <option value="auto" selected>Auto (Adaptive 60/50/30 FPS)</option>
+          <option value="high">High · 500k · DPR ≤ 2.0 · Bloom</option>
+          <option value="medium">Medium · 300k · DPR ≤ 1.25 · Lite</option>
+          <option value="low">Low · 150k · DPR ≤ 1.0 · Off</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sel-mood">Lighting Mood</label>
+        <select id="sel-mood">
+          <option value="day" selected>Day (Baseline Match)</option>
+          <option value="golden">Golden Hour</option>
+          <option value="blue">Blue Hour</option>
+          <option value="night">Night</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rng-exposure">Exposure <span id="exposure-val" class="mono">1.04</span></label>
+        <input id="rng-exposure" type="range" min="0.65" max="1.65" step="0.02" value="1.04" />
+      </div>
+      <div class="field">
+        <label for="rng-sun-az">Sun Azimuth <span id="sun-az-val" class="mono">38°</span></label>
+        <input id="rng-sun-az" type="range" min="0" max="360" step="2" value="38" />
+      </div>
+      <div class="checks">
+        <label><input id="chk-pbr" type="checkbox" checked /> PBR Diagrid &amp; Glass</label>
+        <label><input id="chk-splat" type="checkbox" checked /> 500k 3DGS Context</label>
+      </div>
+      <div class="drawer-actions">
+        <button id="btn-bench" type="button" class="chip">Run FPS Bench</button>
+        <button id="btn-fps" type="button" class="chip" aria-pressed="true">Toggle FPS</button>
+      </div>
+      <p class="drawer-note">
+        HDRI: Poly Haven CC0 <em>kloofendal_48d_partly_cloudy_puresky</em> (Greg Zaal / Jarod Guest).
+        Physics: Jolt WASM (MIT, non-structural plaza props only; towers indestructible).
+      </p>
+    </aside>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast ui-chrome" role="status" aria-live="polite"></div>
+
+    <!-- Bottom Navigation & Action Dock -->
+    <nav class="bottom-dock ui-chrome" aria-label="Camera presets and V5 actions">
+      <div id="preset-bar" class="dock-row" role="group" aria-label="9 fixed cameras"></div>
+      <div class="dock-row actions-row">
+        <button id="btn-tour" type="button" class="chip" aria-pressed="false">Play Tour</button>
+        <button id="btn-reset-cam" type="button" class="chip" title="Reset Hero camera (R)">Reset</button>
+        <span class="sep-bar" aria-hidden="true"></span>
+        <button id="btn-impact" type="button" class="chip warn" title="Trigger non-structural Jolt plaza impact">Impact</button>
+        <button id="btn-restore" type="button" class="chip" title="Restore pristine baseline state">Restore</button>
+        <span class="sep-bar" aria-hidden="true"></span>
+        <button id="btn-postfx" type="button" class="chip active" aria-pressed="true">PostFX On</button>
+        <button id="btn-audio" type="button" class="chip" aria-pressed="false" title="Start / Mute WebAudio ambience (M)">Audio</button>
+        <button id="btn-drawer" type="button" class="chip" aria-pressed="false">Settings</button>
+        <button id="btn-help" type="button" class="chip icon-btn" aria-label="Controls help" title="Controls help (?)">?</button>
+      </div>
+    </nav>
+
+    <!-- Accessible Native Help Dialog -->
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <h2 id="help-title">Controls &amp; V5 Architecture</h2>
+      <ul class="help-list">
+        <li><strong>Orbit / Look:</strong> Left-drag · <strong>Zoom:</strong> Scroll / Pinch · <strong>Pan:</strong> Right-drag</li>
+        <li><strong>Fly:</strong> <code>W A S D</code> move · <code>Q / E</code> down/up · <code>Shift</code> fast</li>
+        <li><strong>Shortcuts:</strong> <code>R</code> Reset Hero · <code>H</code> Toggle FPS · <code>M</code> Audio Mute · <code>?</code> Help</li>
+        <li><strong>Destruction Scope:</strong> Jolt WASM affects <em>only</em> non-structural plaza panels, bollards, planters, and capped debris (≤64). Twin diagrid towers, skybridge &amp; podium are static and indestructible.</li>
+        <li><strong>Provenance:</strong> Immutable V4 500k KSPL baseline + registered PBR overlay + Poly Haven CC0 sky. Concept L3-C · Dimensions TBD [UNVERIFIED — DO NOT LOCK] · NOT FOR CONSTRUCTION.</li>
+      </ul>
+      <div class="dialog-foot">
+        <button id="btn-help-close" type="button" class="chip active">Close</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script type="module" src="./src/main-v5.js"></script>
+</body>
+</html>

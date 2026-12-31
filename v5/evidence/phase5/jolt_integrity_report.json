@@ -1,0 +1,78 @@
+{
+  "jolt_init_ok": true,
+  "impact_result": {
+    "ok": true,
+    "impactCount": 1,
+    "activated": 48,
+    "spawned": 28,
+    "debrisCount": 28
+  },
+  "stats_impacted": {
+    "joltReady": true,
+    "joltError": null,
+    "pin": "jolt-physics@1.1.2 (C++ v5.7.0 cf16769 +18 fixes, MIT)",
+    "staticBodies": 6,
+    "propBodies": 48,
+    "debrisCount": 28,
+    "maxDebrisCap": 64,
+    "totalDynamicBodies": 76,
+    "activeDynamicBodies": 76,
+    "movedProps": 48,
+    "maxPropDisplacement": 33.485,
+    "impactCount": 1
+  },
+  "stats_restored": {
+    "joltReady": true,
+    "joltError": null,
+    "pin": "jolt-physics@1.1.2 (C++ v5.7.0 cf16769 +18 fixes, MIT)",
+    "staticBodies": 6,
+    "propBodies": 48,
+    "debrisCount": 0,
+    "maxDebrisCap": 64,
+    "totalDynamicBodies": 48,
+    "activeDynamicBodies": 0,
+    "movedProps": 0,
+    "maxPropDisplacement": 0,
+    "impactCount": 0
+  },
+  "structural_before": {
+    "checked": true,
+    "structuralNodes": 17,
+    "maxPosDelta": 0,
+    "maxQuatDelta": 0,
+    "intact": true
+  },
+  "structural_after": {
+    "checked": true,
+    "structuralNodes": 17,
+    "maxPosDelta": 0,
+    "maxQuatDelta": 0,
+    "intact": true
+  },
+  "structural_restored": {
+    "checked": true,
+    "structuralNodes": 17,
+    "maxPosDelta": 0,
+    "maxQuatDelta": 0,
+    "intact": true
+  },
+  "plaza_ssim_impacted_vs_pristine": 0.890262,
+  "plaza_ssim_restored_vs_pristine": 1.0,
+  "audio_gate": {
+    "pre": {
+      "unlocked": false,
+      "muted": false
+    },
+    "click1_unlock": {
+      "unlocked": true,
+      "muted": false
+    },
+    "click2_mute": {
+      "unlocked": true,
+      "muted": true
+    },
+    "pass": true
+  },
+  "errors": [],
+  "all_pass": true
+}

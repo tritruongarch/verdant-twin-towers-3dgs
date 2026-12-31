@@ -1,0 +1,54 @@
+{
+  "schema": "verdant-v5-edit-masks-v1",
+  "baseline_path": "v5/assets/baseline/v4-baseline-500k.kspl",
+  "baseline_sha256": "07366394b4ac104e256f00875f5afadb834ce513d9cae52fe7559444abece1dc",
+  "baseline_total_splats": 500000,
+  "patch_path": "v5/assets/refined/v5-refinement-patch.bin",
+  "patch_bytes": 197296,
+  "patch_sha256": "19b4b4b6a47d0e563b77576fc1bcb8f3b3bcfdaa2a8f644cde792075bc82a8ca",
+  "patched_splats": 5480,
+  "untouched_exterior_splats": 494520,
+  "patched_ratio_pct": 1.096,
+  "counts_by_volume": {
+    "tower_tall": 3428,
+    "tower_short": 1839,
+    "skybridge": 213
+  },
+  "clamped_large_splats": 2560,
+  "edit_volumes": [
+    {
+      "id": "tower_tall",
+      "type": "ellipsoid_tower",
+      "cx": -24.5,
+      "cz": 0.0,
+      "yMin": 14.0,
+      "yMax": 196.0,
+      "rx": 15.8,
+      "rz": 23.0
+    },
+    {
+      "id": "tower_short",
+      "type": "ellipsoid_tower",
+      "cx": 24.5,
+      "cz": 0.0,
+      "yMin": 14.0,
+      "yMax": 148.0,
+      "rx": 13.4,
+      "rz": 19.6
+    },
+    {
+      "id": "skybridge",
+      "type": "box",
+      "min": [
+        -14.0,
+        44.0,
+        -7.2
+      ],
+      "max": [
+        14.0,
+        62.0,
+        7.2
+      ]
+    }
+  ]
+}

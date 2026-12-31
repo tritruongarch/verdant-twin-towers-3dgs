@@ -1,0 +1,171 @@
+{
+  "telemetry": {
+    "ready": true,
+    "mode": "phase3",
+    "threeRevision": "188",
+    "splatsTotal": 500000,
+    "splatsActive": 500000,
+    "patchedCount": 5480,
+    "tierId": "high",
+    "moodId": "day",
+    "postFx": "full",
+    "env": null,
+    "pbr": {
+      "struts": 2010,
+      "nodes": 550,
+      "slabs": 26,
+      "trees": 680
+    },
+    "jolt": null,
+    "audio": {
+      "unlocked": false,
+      "muted": false
+    },
+    "gpu": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "isSoftware": true
+    },
+    "loadMs": 443,
+    "fps": 0,
+    "consoleErrors": []
+  },
+  "alignment": [
+    {
+      "camera": "cam01_hero",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        405.8,
+        94.9,
+        553.4,
+        418.0
+      ]
+    },
+    {
+      "camera": "cam02_both_towers",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        414.8,
+        105.5,
+        541.4,
+        403.3
+      ]
+    },
+    {
+      "camera": "cam03_diagrid_closeup",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        295.6,
+        -1233.3,
+        1265.3,
+        1506.2
+      ]
+    },
+    {
+      "camera": "cam04_glass_closeup",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        -229.4,
+        -3842.7,
+        1372.3,
+        1080.5
+      ]
+    },
+    {
+      "camera": "cam05_street",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        359.7,
+        -129.1,
+        604.0,
+        474.8
+      ]
+    },
+    {
+      "camera": "cam06_aerial",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        405.6,
+        73.3,
+        551.6,
+        353.9
+      ]
+    },
+    {
+      "camera": "cam07_interior_facing",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        447.5,
+        -15332.3,
+        11903.7,
+        12284.8
+      ]
+    },
+    {
+      "camera": "cam08_skyline",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        412.6,
+        90.3,
+        552.4,
+        405.4
+      ]
+    },
+    {
+      "camera": "cam09_side_elevation",
+      "transform_offset_world": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "alignment_error_px": 0.0,
+      "projected_bbox_px": [
+        438.9,
+        86.9,
+        521.1,
+        415.4
+      ]
+    }
+  ],
+  "errors": []
+}

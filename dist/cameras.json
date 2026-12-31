@@ -1,0 +1,81 @@
+{
+  "schema": "verdant-v5-cameras-v1",
+  "resolution": { "width": 960, "height": 540 },
+  "near": 1.0,
+  "far": 4800.0,
+  "notes": "9 fixed deterministic cameras covering all required viewpoints in V4 twin-diagrid coordinate frame (H_TALL=200, H_SHORT=151.515, towers at cx=+-24.5, cz=0; OBS from V4 source, architectural dimensions TBD [UNVERIFIED — DO NOT LOCK]).",
+  "cameras": [
+    {
+      "id": "cam01_hero",
+      "label": "Hero",
+      "role": "hero 3/4 view across reflecting basin showing both towers, skybridge, podium & city",
+      "position": [-141.0, 165.0, 381.0],
+      "target": [0.0, 96.0, 0.0],
+      "fov": 45
+    },
+    {
+      "id": "cam02_both_towers",
+      "label": "Twin",
+      "role": "front symmetric view showing full 1.32:1 twin tower silhouette",
+      "position": [0.0, 134.0, 433.0],
+      "target": [0.0, 96.0, 0.0],
+      "fov": 45
+    },
+    {
+      "id": "cam03_diagrid_closeup",
+      "label": "Diagrid",
+      "role": "diagrid structural node & mullion close-up on tall oval tower",
+      "position": [-45.0, 120.0, 74.0],
+      "target": [-24.5, 112.0, 0.0],
+      "fov": 40
+    },
+    {
+      "id": "cam04_glass_closeup",
+      "label": "Glass",
+      "role": "curtain-wall glass Fresnel reflection & parabolic skybridge glazing close-up",
+      "position": [18.0, 62.0, 66.0],
+      "target": [0.0, 56.0, 0.0],
+      "fov": 42
+    },
+    {
+      "id": "cam05_street",
+      "label": "Street",
+      "role": "pedestrian street-level view across reflecting pool, plaza & non-structural props",
+      "position": [-24.0, 14.0, 198.0],
+      "target": [0.0, 76.0, 0.0],
+      "fov": 50
+    },
+    {
+      "id": "cam06_aerial",
+      "label": "Aerial",
+      "role": "high bird's-eye aerial over 7-tier podium, twin towers, ring road & skyline",
+      "position": [-178.0, 372.0, 338.0],
+      "target": [0.0, 62.0, 0.0],
+      "fov": 45
+    },
+    {
+      "id": "cam07_interior_facing",
+      "label": "Atrium",
+      "role": "interior-facing view from skybridge terrace looking out across short tower & skyline",
+      "position": [-8.0, 65.5, 14.0],
+      "target": [26.0, 78.0, -10.0],
+      "fov": 56
+    },
+    {
+      "id": "cam08_skyline",
+      "label": "Skyline",
+      "role": "rear skyline context view matching surrounding urban blocks & horizon",
+      "position": [175.0, 116.0, -388.0],
+      "target": [0.0, 92.0, 0.0],
+      "fov": 45
+    },
+    {
+      "id": "cam09_side_elevation",
+      "label": "Side",
+      "role": "right oval side elevation highlighting 1.32:1 plan aspect & skybridge arch",
+      "position": [410.0, 128.0, 0.0],
+      "target": [0.0, 94.0, 0.0],
+      "fov": 45
+    }
+  ]
+}

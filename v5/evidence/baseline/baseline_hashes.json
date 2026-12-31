@@ -1,0 +1,40 @@
+{
+  "telemetry": {
+    "ready": true,
+    "mode": "baseline",
+    "threeRevision": "188",
+    "splatsTotal": 500000,
+    "splatsActive": 500000,
+    "patchedCount": 0,
+    "tierId": "high",
+    "moodId": "day",
+    "postFx": "off",
+    "env": null,
+    "pbr": null,
+    "jolt": null,
+    "audio": {
+      "unlocked": false,
+      "muted": false
+    },
+    "gpu": {
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "vendor": "Google Inc. (Google)",
+      "isSoftware": true
+    },
+    "loadMs": 931,
+    "fps": 0,
+    "consoleErrors": []
+  },
+  "hashes": {
+    "cam01_hero.png": "603dae64d9bc4dd62dc6516f05d5c1a1aa80dc2d4cc28be5aabca0e38059cfaa",
+    "cam02_both_towers.png": "ba0fcc3f86a79085a4837d4b77fe84f416a22a148dee7d593fdc3ac956426455",
+    "cam03_diagrid_closeup.png": "0872095a6e418f557d23897c5c86d9d4ed8c081c8cd35c4d70caf28ae8760680",
+    "cam04_glass_closeup.png": "1c89c495e897eadfb91b752c8b9cffd5a207e3c3877d91f0681b45d999116240",
+    "cam05_street.png": "e2612982ffb6f83b018682ede88a477488128fea19fefc7273464817df0a28d9",
+    "cam06_aerial.png": "ba00e506e093739e2ba9149ff5bd94c8fa11f4f06897a828d86f2d376633c332",
+    "cam07_interior_facing.png": "c72decb7166c3afa4387467421a0a5246e291d05fc0be322d04bae7d2ad059cb",
+    "cam08_skyline.png": "05a328e12c625daed276453af703884880b91e745a677bd413da9d5e84028d17",
+    "cam09_side_elevation.png": "68c254ca6a81f163f4dc6788c07cc3addeecc0201298aeb52f61ea3853ff1a7a"
+  },
+  "errors": []
+}
