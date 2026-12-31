@@ -1,0 +1,367 @@
+{
+  "schema": "verdant-v6-deploy-manifest-v1",
+  "file_count": 44,
+  "total_bytes": 19062725,
+  "total_mib": 18.1796,
+  "total_gzip_mib": 14.669,
+  "largest_file": {
+    "path": "vendor/three-0.188.0/build/three.core.js",
+    "bytes": 1500994,
+    "mib": 1.4315
+  },
+  "all_pass": true,
+  "files": [
+    {
+      "path": "vendor/three-0.188.0/build/three.core.js",
+      "bytes": 1500994,
+      "mib": 1.4315,
+      "gzip_mib": 0.2846,
+      "sha256": "d1b39908842386771ba74ea324af1e0e9778f9c3667a95fb2e4bef07038519a7",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/grass_leafy_grass_nor_gl_1k.jpg",
+      "bytes": 1466049,
+      "mib": 1.3981,
+      "gzip_mib": 1.3911,
+      "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/env/venice_sunset_1k.hdr",
+      "bytes": 1440400,
+      "mib": 1.3737,
+      "gzip_mib": 1.0745,
+      "sha256": "92fe2b29b1957828fb8925a57633540bbba5bf380d9285ed553443e834249352",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/env/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+      "bytes": 1435119,
+      "mib": 1.3686,
+      "gzip_mib": 0.9099,
+      "sha256": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/env/kloppenheim_02_puresky_1k.hdr",
+      "bytes": 1393622,
+      "mib": 1.3291,
+      "gzip_mib": 0.9274,
+      "sha256": "2b94f1046750f91616b1442236edd233142608c8452f76b4c427a4c2901b352b",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/grass_leafy_grass_Diffuse_1k.jpg",
+      "bytes": 1195394,
+      "mib": 1.14,
+      "gzip_mib": 1.1374,
+      "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/concrete_concrete_wall_006_nor_gl_1k.jpg",
+      "bytes": 1195078,
+      "mib": 1.1397,
+      "gzip_mib": 1.1363,
+      "sha256": "4ff16bb96fc2df3ef71d22007151aff1d8bf7cb10a493d3f8e973213a99dd428",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/env/qwantani_dusk_2_puresky_1k.hdr",
+      "bytes": 1166018,
+      "mib": 1.112,
+      "gzip_mib": 0.5836,
+      "sha256": "56dc9cb681f2641c08377e20e83fa5e4865fd900bcce26a15a1883580139b5e2",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/grass_leafy_grass_AO_1k.jpg",
+      "bytes": 1056302,
+      "mib": 1.0074,
+      "gzip_mib": 0.9965,
+      "sha256": "0a53eeb9a89531b5d2ceb42f5d86f320396612844dc376c8f0d6d93d6e14cefa",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/concrete_concrete_wall_006_AO_1k.jpg",
+      "bytes": 1003879,
+      "mib": 0.9574,
+      "gzip_mib": 0.949,
+      "sha256": "269844153ed757236f03629c9568f5ab816c7d6c502bcb7ccf8fe610d1a70e9e",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/metal_metal_plate_Metal_1k.jpg",
+      "bytes": 884738,
+      "mib": 0.8438,
+      "gzip_mib": 0.8415,
+      "sha256": "ad13cd09b12dd7b14efd3796f17d9be969644497620d9351cb7cafb450979b19",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/metal_metal_plate_Rough_1k.jpg",
+      "bytes": 775206,
+      "mib": 0.7393,
+      "gzip_mib": 0.7392,
+      "sha256": "756308485ce742a52831453c296452f48cf0adead7d85adfffd34c08dce23ec1",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/metal_metal_plate_nor_gl_1k.jpg",
+      "bytes": 770307,
+      "mib": 0.7346,
+      "gzip_mib": 0.7345,
+      "sha256": "994f851a84d52b51e97906021a1b7070ee6eac9a789fef041132268de47d8e6b",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/concrete_concrete_wall_006_Diffuse_1k.jpg",
+      "bytes": 769415,
+      "mib": 0.7338,
+      "gzip_mib": 0.7322,
+      "sha256": "fea247dd085cd05d8deb335234c834764d622029da351f8bcc8913935316bacd",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/metal_metal_plate_Diffuse_1k.jpg",
+      "bytes": 692234,
+      "mib": 0.6602,
+      "gzip_mib": 0.6601,
+      "sha256": "c6b6739eac2c75ccc898e753d7833df24eafbdb9aa92fb6eabfb92abd1a680a5",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-0.188.0/build/three.module.js",
+      "bytes": 675006,
+      "mib": 0.6437,
+      "gzip_mib": 0.1284,
+      "sha256": "39285d39d35cc2200d6f702a4ecdd72289ee905fdc47efee823b3b254221e25d",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/ref/v3-hero-ref.jpg",
+      "bytes": 572152,
+      "mib": 0.5456,
+      "gzip_mib": 0.5456,
+      "sha256": "359471d455d6ef3a8f14016c2453516c80f33f94b2d3953f61066ec3e355efb2",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/grass_leafy_grass_Rough_1k.jpg",
+      "bytes": 511385,
+      "mib": 0.4877,
+      "gzip_mib": 0.4845,
+      "sha256": "0c2a1d91aacb8e54a496051b59854e51e456fe858abeade778e308359ef16463",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/pbr/concrete_concrete_wall_006_Rough_1k.jpg",
+      "bytes": 255004,
+      "mib": 0.2432,
+      "gzip_mib": 0.2345,
+      "sha256": "ceee98c940b8f1e49169af880497aa60eaae5de0ac5b3603aa753b76f687c455",
+      "status": "PASS"
+    },
+    {
+      "path": "assets/env/kloofendal_48d_partly_cloudy_puresky_2k.jpg",
+      "bytes": 137700,
+      "mib": 0.1313,
+      "gzip_mib": 0.1298,
+      "sha256": "0082b26ac03ae07bf0d26d087b0c373a937e8d4e441ca5ee0b280362b71b67ae",
+      "status": "PASS"
+    },
+    {
+      "path": "src/main-v6.js",
+      "bytes": 25699,
+      "mib": 0.0245,
+      "gzip_mib": 0.0073,
+      "sha256": "2b720c843d5d4101922d519745dd71136fb0c926b15e4e61c6c3d912f51f2c1c",
+      "status": "PASS"
+    },
+    {
+      "path": "src/scene-v6.js",
+      "bytes": 17152,
+      "mib": 0.0164,
+      "gzip_mib": 0.005,
+      "sha256": "e0f090a270ab13a458cffa6563f3ebb3bcbc3c2d7b598c68d15209d39c5e0bb1",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/postprocessing/UnrealBloomPass.js",
+      "bytes": 15438,
+      "mib": 0.0147,
+      "gzip_mib": 0.0037,
+      "sha256": "4fabc6540bcda90c47d2b0b8d97f50c080fb945ffa15c31b0d0c594c283cf4f8",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/objects/Reflector.js",
+      "bytes": 11171,
+      "mib": 0.0107,
+      "gzip_mib": 0.0033,
+      "sha256": "b5240b9cc39185ea5a9dfabad87631e4ff0e4555838c630e1bd56518ec8c3162",
+      "status": "PASS"
+    },
+    {
+      "path": "src/pbr-materials-v6.js",
+      "bytes": 10492,
+      "mib": 0.01,
+      "gzip_mib": 0.0026,
+      "sha256": "cc369f5ad8f20cbf423e7bccc0db6984a73a66fec31ba3a830c333f3ccd71783",
+      "status": "PASS"
+    },
+    {
+      "path": "index.html",
+      "bytes": 10065,
+      "mib": 0.0096,
+      "gzip_mib": 0.0031,
+      "sha256": "a21ab56b4ab6234022cd4d1f3f9e7b81934de5b85897e1fb6891c85692b1187c",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/postprocessing/EffectComposer.js",
+      "bytes": 8726,
+      "mib": 0.0083,
+      "gzip_mib": 0.0024,
+      "sha256": "43db079b14ad04853895b5cde151b53b0b5ffa3e259c337aa66b8857b4eba53a",
+      "status": "PASS"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 8619,
+      "mib": 0.0082,
+      "gzip_mib": 0.0024,
+      "sha256": "35b9930b9768a198093af14e16e69462256bd2441ffab2f48ada955b4dd1145f",
+      "status": "PASS"
+    },
+    {
+      "path": "src/postfx-v6.js",
+      "bytes": 6972,
+      "mib": 0.0066,
+      "gzip_mib": 0.002,
+      "sha256": "67c3aa0a01e5cb640a3d4486e374bb197623a98a8fee38ee7aa7d1bbe4e7c9c4",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/shaders/FXAAShader.js",
+      "bytes": 6822,
+      "mib": 0.0065,
+      "gzip_mib": 0.0019,
+      "sha256": "fb25a6be1a09cae6f117d061218abdadad2b8145c5d534758278bd2d123cdb7c",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/shaders/BokehShader.js",
+      "bytes": 5934,
+      "mib": 0.0057,
+      "gzip_mib": 0.0011,
+      "sha256": "bd8525158e3574a803f2e2ce5d5e263349a80ee41bf789e71446b9caa256aa9a",
+      "status": "PASS"
+    },
+    {
+      "path": "src/config-v6.js",
+      "bytes": 5574,
+      "mib": 0.0053,
+      "gzip_mib": 0.0018,
+      "sha256": "a90a66f9faa9f6b40d9c4ae14293b7e6085365b4bec9a07a651c4aa18f8fabb3",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/postprocessing/BokehPass.js",
+      "bytes": 5532,
+      "mib": 0.0053,
+      "gzip_mib": 0.0017,
+      "sha256": "3e1b0b0077a190fcea7f728c3929d1b33fb182bbac15549635e113193d868f45",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/postprocessing/MaskPass.js",
+      "bytes": 4694,
+      "mib": 0.0045,
+      "gzip_mib": 0.0012,
+      "sha256": "7cd08eee9d5d6f5578beaddbdcbe9c384f6873810af27f22ab7db3ceeb127aa3",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/postprocessing/RenderPass.js",
+      "bytes": 4280,
+      "mib": 0.0041,
+      "gzip_mib": 0.0013,
+      "sha256": "817f6c3cdcd0fd41515d112359ea0532568eefb5aabd3b33903957ebca1b8a6a",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/postprocessing/Pass.js",
+      "bytes": 4218,
+      "mib": 0.004,
+      "gzip_mib": 0.0014,
+      "sha256": "444b409c235ead986893c472e720da1b779a56985c7d10b279c7944b52bd61c5",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/postprocessing/OutputPass.js",
+      "bytes": 4184,
+      "mib": 0.004,
+      "gzip_mib": 0.0014,
+      "sha256": "02e4a261af34de71338185e9e87f0cbe5cba9115608d984363e1269dec1d2272",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/postprocessing/ShaderPass.js",
+      "bytes": 3228,
+      "mib": 0.0031,
+      "gzip_mib": 0.0012,
+      "sha256": "e2500a5913b26bbf5148ceaae644c6edcff06a18b01494ee37bf856353d2ab9d",
+      "status": "PASS"
+    },
+    {
+      "path": "src/rgbe-loader.js",
+      "bytes": 3112,
+      "mib": 0.003,
+      "gzip_mib": 0.0012,
+      "sha256": "ff9cec4f72d2d5aa8763e604a24df6d87ac6fdddad3ccde6b47980d765029f35",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/shaders/OutputShader.js",
+      "bytes": 1876,
+      "mib": 0.0018,
+      "gzip_mib": 0.0007,
+      "sha256": "353479f77a8d7e2629d49ccac9fc2f5dbfdda5442e0adf867b00377a2fcb0cb2",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/shaders/LuminosityHighPassShader.js",
+      "bytes": 1528,
+      "mib": 0.0015,
+      "gzip_mib": 0.0006,
+      "sha256": "cd25408a38ff5bd3b46a99ec7c24b8089e448d66b6aa0e161413cf668259f65d",
+      "status": "PASS"
+    },
+    {
+      "path": "vendor/three-addons/shaders/CopyShader.js",
+      "bytes": 729,
+      "mib": 0.0007,
+      "gzip_mib": 0.0004,
+      "sha256": "a33057d5ac91c43304c186ac0e8816e62bb2ed471d3a00ff3018dfd5c0389718",
+      "status": "PASS"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 370,
+      "mib": 0.0004,
+      "gzip_mib": 0.0002,
+      "sha256": "b23c6a11c7e7c410416beb23a43c6ec37587adaf42ed9469e78ceebd493a6913",
+      "status": "PASS"
+    },
+    {
+      "path": "_headers",
+      "bytes": 308,
+      "mib": 0.0003,
+      "gzip_mib": 0.0002,
+      "sha256": "2eafcfbe12236bbc97ac4933b761c2eb80a0b584a1626234bc3313e632d7306d",
+      "status": "PASS"
+    }
+  ]
+}

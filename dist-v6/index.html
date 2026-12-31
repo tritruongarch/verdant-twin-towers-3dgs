@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Twin Diagrid Eco-Towers · V6 · Photoreal PBR + 4 HDRI + PostFX</title>
+  <meta name="description" content="Twin Diagrid Eco-Towers V6 (Blender-render look, real-time). Base interaction: V3. Full Poly Haven CC0 PBR maps + 4 HDRIs (Day/Gold/Blue/Night) + planar Reflector + SSAO/SSR/Bloom/DOF/ACES/FXAA + adaptive quality." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three-0.188.0/build/three.module.js",
+        "three/addons/": "./vendor/three-0.188.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" data-ready="false" data-three-pin="0.188.0">
+    <div id="canvas-container" aria-label="Twin Diagrid Eco-Towers V6 interactive PBR viewport"></div>
+
+    <!-- Hero Photo Split Compare Layer (exact V3 interaction preserved) -->
+    <div id="hero-overlay">
+      <div id="hero-img-wrap">
+        <img id="hero-ref-img" src="./assets/ref/v3-hero-ref.jpg" alt="Locked V3 Hero Photo Reference" />
+      </div>
+      <span class="cmp-badge left">LIVE V6 PBR</span>
+      <span class="cmp-badge right">HERO REF</span>
+    </div>
+    <div id="split-handle" role="slider" aria-label="Compare live render with hero photo" tabindex="0"><div id="split-knob">⇆</div></div>
+
+    <!-- Loader -->
+    <div id="loader" role="status" aria-live="polite">
+      <div class="card">
+        <div class="eyebrow">TWIN DIAGRID ECO-TOWERS · V6</div>
+        <h1>Photoreal PBR + 4 HDRI</h1>
+        <p id="load-stage">Booting WebGL2…</p>
+        <div class="bar-track"><div id="load-bar" class="bar-fill"></div></div>
+        <p class="stamp">Base: V3 · Full CC0 PBR + Planar Reflector + PostFX · Concept L3-C · NOT FOR CONSTRUCTION</p>
+      </div>
+    </div>
+
+    <!-- WebGL2 Fallback -->
+    <div id="fallback" class="hidden" role="alert">
+      <div class="card">
+        <h2>WebGL2 Required</h2>
+        <p>Your browser could not create a WebGL2 context for Twin Diagrid Eco-Towers V6. Try Chrome, Edge, or Safari with hardware acceleration enabled.</p>
+      </div>
+    </div>
+
+    <!-- Top-Left Brand + Engine Status (exact V3 layout) -->
+    <header class="top-left ui-chrome">
+      <div class="glass brand-box">
+        <div class="ver-badge">v6</div>
+        <div>
+          <div class="brand-title">Twin Diagrid · Photoreal IBL</div>
+          <div class="brand-meta">
+            <span class="dot"></span>
+            <span id="gpu-label">PMREM IBL + WebGL2</span>
+            <span>·</span>
+            <span id="perf-readout" class="mono">— FPS</span>
+          </div>
+        </div>
+      </div>
+      <div class="glass plate-box">
+        <span id="plate-code" class="code-pill">A001</span>
+        <span id="plate-desc">Hero Lock · Dense Diagrid + Sky IBL + Aerial City</span>
+      </div>
+    </header>
+
+    <!-- Top-Right Action Bar (exact V3 actions preserved) -->
+    <div class="top-right ui-chrome">
+      <button id="btn-3dgs" type="button" class="glass btn accent-amber">3DGS View</button>
+      <button id="btn-compare" type="button" class="glass btn accent-emerald" aria-pressed="false">Compare</button>
+      <button id="btn-pipeline" type="button" class="glass btn accent-sky">Status</button>
+      <button id="btn-orbit" type="button" class="glass btn icon active" title="Auto Orbit (Space)" aria-pressed="true">↻</button>
+      <button id="btn-toggle-panel" type="button" class="glass btn" aria-pressed="false">Controls</button>
+    </div>
+
+    <!-- Collapsible Settings Panel -->
+    <aside id="control-panel" class="glass panel ui-chrome hidden" aria-label="Lighting, PBR, and PostFX controls">
+      <div class="panel-title">Lighting Mood · <span id="time-label">Daylight</span></div>
+      <div class="mood-grid">
+        <button type="button" data-mood="day" class="mood-btn active" aria-pressed="true">Day</button>
+        <button type="button" data-mood="golden" class="mood-btn" aria-pressed="false">Gold</button>
+        <button type="button" data-mood="blue" class="mood-btn" aria-pressed="false">Blue</button>
+        <button type="button" data-mood="night" class="mood-btn" aria-pressed="false">Night</button>
+      </div>
+      <button id="btn-ph-ibl" type="button" class="btn-block active">CC0 HDRI: ON</button>
+
+      <div class="field">
+        <label for="sel-quality">Quality Tier</label>
+        <select id="sel-quality">
+          <option value="auto" selected>Auto (Adaptive FPS)</option>
+          <option value="high">High · Full PostFX · 2K Shadow</option>
+          <option value="medium">Medium · SSAO+Bloom · 1K</option>
+          <option value="low">Low · Fast Direct</option>
+        </select>
+      </div>
+
+      <div class="panel-title">PostFX Chain (r188 EffectComposer)</div>
+      <div class="checks">
+        <label><input id="chk-ssao" type="checkbox" checked /> SSAO / GTAO</label>
+        <label><input id="chk-ssr" type="checkbox" checked /> SSR Sheen</label>
+        <label><input id="chk-bloom" type="checkbox" checked /> UnrealBloom</label>
+        <label><input id="chk-dof" type="checkbox" checked /> Bokeh DOF</label>
+        <label><input id="chk-fxaa" type="checkbox" checked /> FXAA</label>
+      </div>
+
+      <div class="field">
+        <label for="explode-slider">Explode <span id="explode-val" class="mono">0%</span></label>
+        <input id="explode-slider" type="range" min="0" max="100" value="0" />
+      </div>
+
+      <div class="field">
+        <label>Section Cut</label>
+        <div class="cut-grid">
+          <button type="button" data-cut="none" class="cut-btn active" aria-pressed="true">None</button>
+          <button type="button" data-cut="long" class="cut-btn" aria-pressed="false">A-A</button>
+          <button type="button" data-cut="trans" class="cut-btn" aria-pressed="false">B-B</button>
+        </div>
+        <input id="cut-slider" type="range" min="-60" max="60" value="0" disabled />
+      </div>
+
+      <div class="field">
+        <label for="sun-slider">Sun Azimuth <span id="sun-val" class="mono">38°</span></label>
+        <input id="sun-slider" type="range" min="0" max="360" value="38" />
+      </div>
+
+      <div class="field">
+        <label for="exp-slider">ACES Exposure <span id="exp-val" class="mono">1.02</span></label>
+        <input id="exp-slider" type="range" min="0.6" max="1.6" step="0.02" value="1.02" />
+      </div>
+
+      <button id="btn-bench" type="button" class="btn-block">Run 3-Tier FPS Bench</button>
+      <p class="note">CC0 Assets: Poly Haven HDRIs (kloofendal, venice_sunset, qwantani_dusk_2, kloppenheim_02) + PBR (metal_plate, concrete_wall_006, leafy_grass). Concept L3-C · NOT FOR CONSTRUCTION.</p>
+    </aside>
+
+    <div id="toast" class="toast ui-chrome" role="status" aria-live="polite"></div>
+
+    <!-- Bottom Blueprint Dock (exact V3 A001-A501) -->
+    <nav class="bottom-dock ui-chrome" aria-label="Blueprint sheets">
+      <div class="glass dock">
+        <button type="button" data-sheet="A001" class="sheet-btn active" aria-pressed="true">A001 <span>Hero</span></button>
+        <button type="button" data-sheet="A101" class="sheet-btn" aria-pressed="false">A101 <span>Plan</span></button>
+        <button type="button" data-sheet="A201" class="sheet-btn" aria-pressed="false">A201 <span>Front</span></button>
+        <button type="button" data-sheet="A202" class="sheet-btn" aria-pressed="false">A202 <span>Rear</span></button>
+        <button type="button" data-sheet="A301" class="sheet-btn" aria-pressed="false">A301 <span>A-A</span></button>
+        <button type="button" data-sheet="A302" class="sheet-btn" aria-pressed="false">A302 <span>B-B</span></button>
+        <button type="button" data-sheet="A401" class="sheet-btn" aria-pressed="false">A401 <span>Detail</span></button>
+        <button type="button" data-sheet="A501" class="sheet-btn" aria-pressed="false">A501 <span>Axo</span></button>
+      </div>
+    </nav>
+
+    <!-- 3DGS Modal -->
+    <dialog id="gs-modal">
+      <div class="modal-head">
+        <h3>3DGS Companion Viewers</h3>
+        <button id="close-gs" type="button" class="btn">Close</button>
+      </div>
+      <p>V6 upgrades V3's real-time PBR + 4-HDRI PostFX look while preserving standalone 3DGS inspection:</p>
+      <ul class="modal-list">
+        <li><a href="https://tritruongarch.github.io/diagrid-3dgs-viewer.html" target="_blank" rel="noopener">Open Diagrid 3DGS A12k Viewer (V3 original companion) ↗</a></li>
+        <li><a href="https://tritruongarch-twin-diagrid-v5.pages.dev/" target="_blank" rel="noopener">Open Twin Diagrid V5 (500k KSPL + Jolt Destruction) ↗</a></li>
+      </ul>
+    </dialog>
+
+    <!-- Status / Provenance Modal -->
+    <dialog id="status-modal">
+      <div class="modal-head">
+        <h3>V6 Pipeline &amp; CC0 Asset Status</h3>
+        <button id="close-status" type="button" class="btn">Close</button>
+      </div>
+      <ul class="modal-list">
+        <li><strong>Engine:</strong> Three.js r188 (`0.188.0`, WebGL2, ACES Filmic, EffectComposer)</li>
+        <li><strong>PBR Maps (Poly Haven CC0 1k):</strong> `metal_plate`, `concrete_wall_006`, `leafy_grass` + high-res curtain-wall glass set</li>
+        <li><strong>4 Mood HDRIs (Poly Haven CC0 1k):</strong> Day `kloofendal_48d_partly_cloudy_puresky`, Gold `venice_sunset`, Blue `qwantani_dusk_2_puresky`, Night `kloppenheim_02_puresky`</li>
+        <li><strong>Reflections:</strong> Planar `Reflector` foreground mirror basin + subtle SSR sheen pass</li>
+        <li><strong>PostFX:</strong> Depth-luma SSAO/GTAO fallback, SSR, `UnrealBloomPass`, `BokehPass` DOF, `OutputPass` (ACES), `FXAA`</li>
+        <li><strong>Disclaimer:</strong> Concept L3-C · Dimensions TBD [UNVERIFIED — DO NOT LOCK] · NOT FOR CONSTRUCTION</li>
+      </ul>
+    </dialog>
+  </div>
+
+  <script type="module" src="./src/main-v6.js"></script>
+</body>
+</html>
