@@ -30,6 +30,10 @@
           <div id="load-bar" class="progress-fill"></div>
         </div>
         <p id="load-meta" class="loader-meta">Preparing 500k KSPL baseline…</p>
+        <div id="load-watchdog" class="watchdog-box hidden" role="alert">
+          <p id="watchdog-msg" class="watchdog-msg"></p>
+          <button id="btn-fallback-continue" type="button" class="chip warn">Continue with fallback</button>
+        </div>
         <p class="loader-stamp">Concept L3-C · Dimensions TBD [UNVERIFIED — DO NOT LOCK] · NOT FOR CONSTRUCTION</p>
       </div>
     </div>
@@ -51,6 +55,7 @@
           <span id="tier-pill" class="badge">High · Auto</span>
         </div>
         <p class="brand-sub">500k KSPL Baseline + PBR Diagrid · CC0 IBL · Jolt Plaza Physics · Concept L3-C · NOT FOR CONSTRUCTION</p>
+        <p id="swgl-note" class="swgl-note hidden" role="status"></p>
       </div>
 
       <div id="fps-pill" class="telemetry-pill" aria-live="off">

@@ -3,10 +3,10 @@
   "project": "tritruongarch-twin-diagrid-v5",
   "target_url": "https://tritruongarch-twin-diagrid-v5.pages.dev/",
   "file_count": 28,
-  "total_bytes": 17501257,
-  "total_mib": 16.6905,
-  "total_gzip_bytes": 11775562,
-  "total_gzip_mib": 11.2301,
+  "total_bytes": 17521233,
+  "total_mib": 16.7095,
+  "total_gzip_bytes": 11780759,
+  "total_gzip_mib": 11.235,
   "largest_file": {
     "path": "assets/baseline/v4-baseline-500k.kspl",
     "bytes": 10000064,
@@ -99,6 +99,15 @@
       "budget_status": "PASS"
     },
     {
+      "path": "src/main-v5.js",
+      "bytes": 43594,
+      "mib": 0.0416,
+      "gzip_bytes": 12477,
+      "gzip_mib": 0.0119,
+      "sha256": "97a8d3f67e41c6f4fd8b4ad551fa71e9a13ea0b3d7350b55eaae1541802702f9",
+      "budget_status": "PASS"
+    },
+    {
       "path": "vendor/three-0.188.0/examples/jsm/controls/OrbitControls.js",
       "bytes": 41008,
       "mib": 0.0391,
@@ -108,21 +117,21 @@
       "budget_status": "PASS"
     },
     {
-      "path": "src/main-v5.js",
-      "bytes": 31096,
-      "mib": 0.0297,
-      "gzip_bytes": 9443,
-      "gzip_mib": 0.009,
-      "sha256": "28d330058eb12964c0647be9d827c7610df7670f3f5c44f62ba50646e8da6b38",
-      "budget_status": "PASS"
-    },
-    {
       "path": "src/diagrid-pbr-v5.js",
       "bytes": 19021,
       "mib": 0.0181,
       "gzip_bytes": 5557,
       "gzip_mib": 0.0053,
       "sha256": "ac1e7fd965cd56be2c11a143694ee2a1661ad80d8006f680ca85ef1a01234c49",
+      "budget_status": "PASS"
+    },
+    {
+      "path": "src/environment-v5.js",
+      "bytes": 17905,
+      "mib": 0.0171,
+      "gzip_bytes": 5782,
+      "gzip_mib": 0.0055,
+      "sha256": "e3ef676bee249738740091a0d8ee9acfb133dc3e730840c1450954d52705b81e",
       "budget_status": "PASS"
     },
     {
@@ -144,30 +153,21 @@
       "budget_status": "PASS"
     },
     {
-      "path": "src/environment-v5.js",
-      "bytes": 12128,
-      "mib": 0.0116,
-      "gzip_bytes": 4095,
-      "gzip_mib": 0.0039,
-      "sha256": "5bdb35d9878313943d523eca4e97e4a1c644ff1e205b6d1c0c314b18df971456",
-      "budget_status": "PASS"
-    },
-    {
       "path": "styles.css",
-      "bytes": 8386,
-      "mib": 0.008,
-      "gzip_bytes": 2473,
-      "gzip_mib": 0.0024,
-      "sha256": "e498087cb713269d9081b7fa0bc2be6c484a5b91ce7b637dc522e46129988251",
+      "bytes": 8941,
+      "mib": 0.0085,
+      "gzip_bytes": 2587,
+      "gzip_mib": 0.0025,
+      "sha256": "cd03ca700a2230f98bea42b89e4cc238f73669595575fb3eadff0204a49045a1",
       "budget_status": "PASS"
     },
     {
       "path": "index.html",
-      "bytes": 7799,
-      "mib": 0.0074,
-      "gzip_bytes": 2679,
+      "bytes": 8124,
+      "mib": 0.0077,
+      "gzip_bytes": 2761,
       "gzip_mib": 0.0026,
-      "sha256": "80ad3d3a22ca7b8ca5cfbb4c344bbe8d16a2feb7b489f5e23f4f47feccbf5b19",
+      "sha256": "c0ae29877bb481fef8fb03c1abeeba2119be586fb5373ca483abcfd85fadbb3d",
       "budget_status": "PASS"
     },
     {
@@ -198,21 +198,21 @@
       "budget_status": "PASS"
     },
     {
+      "path": "src/rgbe-loader.js",
+      "bytes": 4374,
+      "mib": 0.0042,
+      "gzip_bytes": 1657,
+      "gzip_mib": 0.0016,
+      "sha256": "809152c8671e4706dd97bb32f3e245e6c2bca9f3ef2b7bca41ffd2781434baac",
+      "budget_status": "PASS"
+    },
+    {
       "path": "src/audio-v5.js",
       "bytes": 4242,
       "mib": 0.004,
       "gzip_bytes": 1457,
       "gzip_mib": 0.0014,
       "sha256": "a587b4435b27cba492467c9df397ce13fb6033d80ccad86672fdbe2a1329bd05",
-      "budget_status": "PASS"
-    },
-    {
-      "path": "src/rgbe-loader.js",
-      "bytes": 3553,
-      "mib": 0.0034,
-      "gzip_bytes": 1377,
-      "gzip_mib": 0.0013,
-      "sha256": "caef13cc55c00ca2376d9e7bb74b465c1640910b607ee049c3debbcf8668b993",
       "budget_status": "PASS"
     },
     {

@@ -99,9 +99,34 @@ export function parseRadianceHdr(buffer) {
   return tex;
 }
 
-export async function loadRadianceHdr(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status} loading HDR ${url}`);
-  const buf = await res.arrayBuffer();
-  return parseRadianceHdr(buf);
+export async function loadRadianceHdr(url, { timeoutMs = 10000, signal = null } = {}) {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, Math.max(100, timeoutMs));
+  const onAbort = () => ctrl.abort();
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timer);
+      throw new DOMException('HDRI load aborted', 'AbortError');
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+  }
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status} loading HDR ${url}`);
+    const buf = await res.arrayBuffer();
+    if (signal?.aborted) throw new DOMException('HDRI load aborted', 'AbortError');
+    return parseRadianceHdr(buf);
+  } catch (err) {
+    if (timedOut) {
+      throw new Error(`HDRI fetch timed out after ${timeoutMs}ms: ${url}`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (signal) signal.removeEventListener('abort', onAbort);
+  }
 }

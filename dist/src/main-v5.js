@@ -25,6 +25,10 @@ const RUN_MODE = (params.get('mode') || 'full').toLowerCase();
 const IS_PURE_SPLAT = RUN_MODE === 'baseline' || RUN_MODE === 'phase2';
 const AUTO_BENCH = params.get('bench') === '1';
 const QC_MODE = params.get('qc') === '1';
+const FORCED_TIER = (params.get('tier') || '').toLowerCase();
+const IBL_FALLBACK_ONLY = params.get('ibl') === 'fallback';
+const WATCHDOG_MS = Math.max(500, parseInt(params.get('watchdogMs') || '15000', 10) || 15000);
+const IBL_TIMEOUT_MS = Math.max(500, parseInt(params.get('iblTimeoutMs') || '10000', 10) || 10000);
 
 const DOM = {
   app: document.getElementById('app'),
@@ -33,6 +37,10 @@ const DOM = {
   loadBar: document.getElementById('load-bar'),
   loadStage: document.getElementById('load-stage'),
   loadMeta: document.getElementById('load-meta'),
+  loadWatchdog: document.getElementById('load-watchdog'),
+  watchdogMsg: document.getElementById('watchdog-msg'),
+  btnFallbackContinue: document.getElementById('btn-fallback-continue'),
+  swglNote: document.getElementById('swgl-note'),
   errorBox: document.getElementById('error-box'),
   errorMsg: document.getElementById('error-msg'),
   presetBar: document.getElementById('preset-bar'),
@@ -88,16 +96,51 @@ const state = {
   tourTimer: 0,
   tourIdx: 0,
   loadMs: 0,
+  firstFrameMs: 0,
   timeSec: 0,
   fps: 0,
   frameTimes: [],
+  slowFrameStreak: 0,
   adaptiveCooldown: 0,
   adaptiveCheckAccum: 0,
+  swglDetected: false,
+  fallbackForced: false,
+  stageName: 'Initializing…',
+  stageStartMs: performance.now(),
+  watchdogTriggered: false,
+  hdrAbort: null,
+  iblPromise: null,
   structuralBaseline: null,
   lastBench: null,
   consoleErrors: [],
   rafPaused: false
 };
+
+let watchdogTimer = null;
+
+function stopWatchdog() {
+  if (watchdogTimer) {
+    clearInterval(watchdogTimer);
+    watchdogTimer = null;
+  }
+  DOM.loadWatchdog?.classList.add('hidden');
+}
+
+function startWatchdog() {
+  stopWatchdog();
+  watchdogTimer = setInterval(() => {
+    if (state.ready) { stopWatchdog(); return; }
+    const elapsedMs = performance.now() - state.stageStartMs;
+    if (elapsedMs >= WATCHDOG_MS) {
+      state.watchdogTriggered = true;
+      const secs = (elapsedMs / 1000).toFixed(0);
+      if (DOM.watchdogMsg) {
+        DOM.watchdogMsg.textContent = `Taking longer than expected at "${state.stageName}" (${secs}s). You can continue immediately with gradient sky & Low tier fallback.`;
+      }
+      DOM.loadWatchdog?.classList.remove('hidden');
+    }
+  }, 1000);
+}
 
 // Track console errors transparently for in-page QA
 const origErr = console.error;
@@ -112,19 +155,63 @@ function showToast(msg) {
   DOM.toast.textContent = msg;
   DOM.toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => DOM.toast.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => DOM.toast.classList.remove('show'), 3200);
 }
 
 function setProgress(pct, stage, meta = '') {
+  if (stage && stage !== state.stageName) {
+    state.stageName = stage;
+    state.stageStartMs = performance.now();
+    DOM.loadWatchdog?.classList.add('hidden');
+  }
   if (DOM.loadBar) DOM.loadBar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
   if (DOM.loadStage) DOM.loadStage.textContent = stage;
   if (DOM.loadMeta && meta) DOM.loadMeta.textContent = meta;
 }
 
 function showFatalError(msg) {
+  stopWatchdog();
   if (DOM.loader) DOM.loader.classList.add('done');
   if (DOM.errorMsg) DOM.errorMsg.textContent = msg;
   if (DOM.errorBox) DOM.errorBox.classList.remove('hidden');
+}
+
+function syncPostFxButton() {
+  if (!DOM.btnPostFx) return;
+  const active = Boolean(postFx && postFx.getMode() !== 'off' && state.postFxEnabled && !IS_PURE_SPLAT);
+  DOM.btnPostFx.textContent = active ? 'PostFX On' : 'PostFX Off';
+  DOM.btnPostFx.setAttribute('aria-pressed', String(active));
+  DOM.btnPostFx.classList.toggle('active', active);
+}
+
+function updateSwglNotice(show, customMsg = '') {
+  if (!DOM.swglNote) return;
+  if (!show) {
+    DOM.swglNote.classList.add('hidden');
+    DOM.swglNote.textContent = '';
+    return;
+  }
+  DOM.swglNote.textContent = customMsg || 'Software GL: Low tier (150k, PostFX off) · Override in Settings';
+  DOM.swglNote.classList.remove('hidden');
+}
+
+function triggerFallbackMode(reason = 'user') {
+  state.fallbackForced = true;
+  if (state.hdrAbort) {
+    try { state.hdrAbort.abort(); } catch {}
+  }
+  state.postFxEnabled = false;
+  if (renderer && scene && camera) {
+    if (!IS_PURE_SPLAT) applyQualityTier('low', false);
+    if (envHandle) envHandle.applyMood(state.moodId || 'day', pbrHandle?.mats, splatMesh);
+  }
+  syncPostFxButton();
+  updateSwglNotice(true, reason === 'watchdog'
+    ? 'Fallback active (Low tier, gradient sky) — continued after slow stage. Override in Settings.'
+    : 'Software GL / fallback active — Low tier (150k splats, PostFX off). Override in Settings.');
+  stopWatchdog();
+  if (DOM.loader) DOM.loader.classList.add('done');
+  showToast('Continuing with fallback (Low tier + gradient sky)');
 }
 
 function applyCameraObj(camSpec, syncSort = false) {
@@ -149,7 +236,10 @@ function applyQualityTier(tierId, fromAuto = false) {
   const tier = QUALITY_TIERS[tierId] || QUALITY_TIERS.high;
   state.tierId = tier.id;
   if (DOM.selQuality) DOM.selQuality.value = state.autoQuality ? 'auto' : tier.id;
-  if (DOM.tierPill) DOM.tierPill.textContent = `${tier.label}${state.autoQuality ? ' · Auto' : ''}`;
+  if (DOM.tierPill) {
+    const suffix = state.autoQuality ? (state.swglDetected ? ' · Auto (SW)' : ' · Auto') : '';
+    DOM.tierPill.textContent = `${tier.label}${suffix}`;
+  }
 
   const dpr = Math.min(window.devicePixelRatio || 1, tier.maxDpr);
   renderer.setPixelRatio(dpr);
@@ -174,6 +264,7 @@ function applyQualityTier(tierId, fromAuto = false) {
       splatMesh.material.uniforms.uLinearOut.value = postFx.getMode() === 'off' ? 0.0 : 1.0;
     }
   }
+  syncPostFxButton();
   if (envHandle) {
     envHandle.setShadows(tier.shadows && !IS_PURE_SPLAT, tier.shadowMapSize);
   }
@@ -347,12 +438,13 @@ function bindUI() {
     if (!muted) audio?.playClick(1.2);
   });
 
+  DOM.btnFallbackContinue?.addEventListener('click', () => {
+    triggerFallbackMode('watchdog');
+  });
+
   DOM.btnPostFx?.addEventListener('click', () => {
     audio?.unlock(); audio?.playClick(1.0);
     state.postFxEnabled = !state.postFxEnabled;
-    DOM.btnPostFx.textContent = state.postFxEnabled ? 'PostFX On' : 'PostFX Off';
-    DOM.btnPostFx.setAttribute('aria-pressed', String(state.postFxEnabled));
-    DOM.btnPostFx.classList.toggle('active', state.postFxEnabled);
     applyQualityTier(state.tierId, true);
   });
 
@@ -371,14 +463,26 @@ function bindUI() {
 
   DOM.selQuality?.addEventListener('change', (e) => {
     const v = e.target.value;
+    state.frameTimes.length = 0;
+    state.slowFrameStreak = 0;
     if (v === 'auto') {
       state.autoQuality = true;
-      applyQualityTier('high');
-      showToast('Adaptive quality enabled (Auto)');
+      const targetTier = state.swglDetected ? 'low' : 'high';
+      state.postFxEnabled = targetTier !== 'low' && !IS_PURE_SPLAT;
+      applyQualityTier(targetTier);
+      updateSwglNotice(state.swglDetected);
+      showToast(state.swglDetected ? 'Adaptive Auto (Software GL → Low tier)' : 'Adaptive quality enabled (Auto)');
     } else {
       state.autoQuality = false;
+      state.fallbackForced = false;
+      state.postFxEnabled = v !== 'low' && !IS_PURE_SPLAT;
       applyQualityTier(v);
+      updateSwglNotice(false);
       showToast(`Quality locked: ${QUALITY_TIERS[v]?.label || v}`);
+      // Lazily load HDRI/PMREM if user manually steps up from Low/fallback
+      if (envHandle && (v === 'high' || v === 'medium') && !envHandle.getInfo().pmremActive) {
+        startBackgroundIbl({ useHdr: QUALITY_TIERS[v].useHdr, skipPmrem: false });
+      }
     }
   });
 
@@ -426,7 +530,8 @@ function bindUI() {
 
   DOM.btnBench?.addEventListener('click', async () => {
     showToast('Running 3-tier FPS benchmark…');
-    const res = await runBenchmark();
+    const gpu = getRendererInfo();
+    const res = await runBenchmark(gpu.isSoftware ? 4 : 18, { readback: gpu.isSoftware });
     showToast(`Bench done: High ${res.tiers.high.fps_mean} / Med ${res.tiers.medium.fps_mean} / Low ${res.tiers.low.fps_mean} FPS`);
   });
 }
@@ -443,27 +548,63 @@ function getRendererInfo() {
   };
 }
 
-async function runBenchmark(sampleFrames = 18) {
+function startBackgroundIbl({ useHdr = true, skipPmrem = false } = {}) {
+  if (!envHandle || IBL_FALLBACK_ONLY) return Promise.resolve(envHandle?.getInfo() || null);
+  if (state.hdrAbort) {
+    try { state.hdrAbort.abort(); } catch {}
+  }
+  const ctrl = new AbortController();
+  state.hdrAbort = ctrl;
+  const p = envHandle.loadPolyHavenIbl(useHdr, {
+    timeoutMs: IBL_TIMEOUT_MS,
+    skyTimeoutMs: Math.min(IBL_TIMEOUT_MS, 8000),
+    signal: ctrl.signal,
+    skipPmrem
+  }).then((info) => {
+    if (info?.hdrLoaded || info?.skyLoaded) {
+      envHandle.applyMood(state.moodId || 'day', pbrHandle?.mats, splatMesh);
+      state.dirty = true;
+    }
+    return info;
+  }).catch((err) => {
+    console.warn('[V5 IBL] Background load fallback:', err);
+    return envHandle?.getInfo() || null;
+  });
+  state.iblPromise = p;
+  return p;
+}
+
+async function runBenchmark(sampleFrames = 18, { readback = false } = {}) {
   const prevTier = state.tierId;
   const prevAuto = state.autoQuality;
   const prevPaused = state.rafPaused;
+  const prevPostFx = state.postFxEnabled;
   state.autoQuality = false;
   state.rafPaused = true;
 
   const gpu = getRendererInfo();
+  const gl = renderer.getContext();
+  const px = readback ? new Uint8Array(4) : null;
   const results = {};
   for (const tid of ['high', 'medium', 'low']) {
+    state.postFxEnabled = tid !== 'low' && !IS_PURE_SPLAT;
     applyQualityTier(tid);
     splatMesh?.sortSync(camera);
-    // Warmup 3 frames
-    for (let w = 0; w < 3; w++) renderOneFrame();
-    const gl = renderer.getContext();
+    // Warmup frame(s)
+    const warmups = gpu.isSoftware ? 1 : 3;
+    for (let w = 0; w < warmups; w++) {
+      renderOneFrame();
+      if (readback) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      else gl.finish();
+    }
     const dts = [];
     for (let i = 0; i < sampleFrames; i++) {
       const t0 = performance.now();
       renderOneFrame();
-      gl.finish();
+      if (readback) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      else gl.finish();
       dts.push(performance.now() - t0);
+      await new Promise((r) => setTimeout(r, 0));
     }
     dts.sort((a, b) => a - b);
     const mean = dts.reduce((a, b) => a + b, 0) / dts.length;
@@ -476,6 +617,7 @@ async function runBenchmark(sampleFrames = 18) {
       postfx: postFx.getMode(),
       shadows: envHandle ? envHandle.getInfo().shadowsEnabled : false,
       samples: dts.length,
+      sync_method: readback ? 'readPixels_1x1' : 'gl_finish',
       frame_mean_ms: Number(mean.toFixed(2)),
       frame_p50_ms: Number(p50.toFixed(2)),
       frame_p95_ms: Number(p95.toFixed(2)),
@@ -485,6 +627,7 @@ async function runBenchmark(sampleFrames = 18) {
   }
 
   state.autoQuality = prevAuto;
+  state.postFxEnabled = prevPostFx;
   state.tierId = prevTier;
   state.rafPaused = prevPaused;
   applyQualityTier(prevTier);
@@ -495,7 +638,9 @@ async function runBenchmark(sampleFrames = 18) {
     viewport: `${window.innerWidth}x${window.innerHeight}`,
     gpu,
     note: gpu.isSoftware
-      ? 'HEADLESS SOFTWARE RENDERER (SwiftShader/llvmpipe) — FPS is NOT representative of hardware GPU; use in-page Bench button on target device for hardware validation.'
+      ? (readback
+        ? 'HEADLESS SOFTWARE RENDERER (SwiftShader/llvmpipe) measured with 1x1 readPixels sync — reflects TRUE CPU rasterization cost, NOT hardware GPU FPS.'
+        : 'HEADLESS SOFTWARE RENDERER (SwiftShader/llvmpipe) — gl.finish() submit timing is NOT representative of hardware GPU.')
       : 'Hardware WebGL2 renderer measured.',
     tiers: results
   };
@@ -505,10 +650,14 @@ async function runBenchmark(sampleFrames = 18) {
 
 async function bootstrap() {
   const tStart = performance.now();
+  startWatchdog();
   try {
     setProgress(5, 'Initializing Three.js r188 WebGL2…', `Mode: ${RUN_MODE}`);
     initThree();
     bindUI();
+
+    const gpuInfo = getRendererInfo();
+    state.swglDetected = Boolean(gpuInfo.isSoftware);
 
     // Load fixed 9-camera definition
     const camRes = await fetch('./cameras.json');
@@ -557,14 +706,12 @@ async function bootstrap() {
       splatMesh.material.uniforms.uFogDensity.value = 0.0;
     }
 
-    // Phase 4+: Poly Haven CC0 HDRI + Sky + Shadows + City + Water
+    // Phase 4+: Build instant gradient sky + lights FIRST (ZERO network/PMREM blocking before first frame!)
     if (RUN_MODE === 'phase4' || RUN_MODE === 'phase5' || RUN_MODE === 'full') {
-      setProgress(86, 'Loading Poly Haven CC0 sky & HDRI PMREM…', 'kloofendal_48d_partly_cloudy_puresky');
-      envHandle = buildEnvironmentV5(scene, renderer);
-      await envHandle.loadPolyHavenIbl(true);
+      setProgress(86, 'Preparing sky gradient & lighting rig…', 'Non-blocking CC0 IBL will apply when ready');
+      envHandle = buildEnvironmentV5(scene, renderer, { onAssetReady: () => { state.dirty = true; } });
       envHandle.applyMood('day', pbrHandle?.mats, splatMesh);
     } else if (RUN_MODE === 'phase3') {
-      // Minimal neutral directional + hemisphere lighting so Phase 3 PBR is visible before Phase 4 HDRI
       const hemi = new THREE.HemisphereLight(0xdff0ff, 0x627364, 1.05);
       const dir = new THREE.DirectionalLight(0xfff5e0, 1.6);
       dir.position.set(140, 225, 115);
@@ -579,25 +726,71 @@ async function bootstrap() {
       updateJoltHud();
     }
 
-    // Initial deterministic framing at cam01_hero
-    setProgress(96, 'Running initial back-to-front radix sort…', 'cam01_hero');
+    // Pick safe initial quality tier BEFORE first frame so software GL never freezes the tab
+    let initialTier = 'high';
+    if (IS_PURE_SPLAT) {
+      initialTier = 'high';
+      state.autoQuality = false;
+      state.postFxEnabled = false;
+    } else if (FORCED_TIER && QUALITY_TIERS[FORCED_TIER]) {
+      initialTier = FORCED_TIER;
+      state.autoQuality = false;
+      state.postFxEnabled = initialTier !== 'low';
+    } else if (state.fallbackForced) {
+      initialTier = 'low';
+      state.postFxEnabled = false;
+    } else if (state.swglDetected && !QC_MODE) {
+      initialTier = 'low';
+      state.autoQuality = true;
+      state.postFxEnabled = false;
+      updateSwglNotice(true);
+    } else {
+      initialTier = 'high';
+      state.autoQuality = true;
+      state.postFxEnabled = true;
+    }
+
+    // Initial deterministic framing at cam01_hero (yield once so loader text paints before first WebGL draw)
+    const activeSplats = Math.round(splatMesh.totalCount * (IS_PURE_SPLAT ? 1.0 : QUALITY_TIERS[initialTier].splatRatio));
+    setProgress(94, 'Rendering first frame…', `${initialTier} tier · ${activeSplats.toLocaleString()} splats`);
+    await new Promise((r) => setTimeout(r, 0));
+
     if (QC_MODE) {
       state.rafPaused = true;
-      applyCameraObj(camerasConfig.cameras[0], true);
-      applyQualityTier('high', true);
+      applyCameraObj(camerasConfig.cameras[0], false);
+      applyQualityTier(initialTier, true);
+      splatMesh.sortSync(camera);
     } else {
-      applyCameraObj(camerasConfig.cameras[0], true);
-      applyQualityTier('high');
+      applyCameraObj(camerasConfig.cameras[0], false);
+      applyQualityTier(initialTier, true);
+      splatMesh.sortSync(camera);
       renderOneFrame();
+      state.firstFrameMs = performance.now() - tStart;
     }
 
     state.loadMs = performance.now() - tStart;
     state.ready = true;
+    stopWatchdog();
     DOM.app.dataset.ready = 'true';
     DOM.app.dataset.mode = RUN_MODE;
-    if (DOM.splatStat) DOM.splatStat.textContent = `${splatMesh.totalCount.toLocaleString()}`;
+    DOM.app.dataset.tier = state.tierId;
+    if (DOM.splatStat) DOM.splatStat.textContent = `${activeSplats.toLocaleString()}`;
     setProgress(100, 'Ready', `${(state.loadMs / 1000).toFixed(2)}s`);
-    setTimeout(() => DOM.loader?.classList.add('done'), 180);
+    setTimeout(() => DOM.loader?.classList.add('done'), 120);
+    if (state.swglDetected && !IS_PURE_SPLAT && !FORCED_TIER && !QC_MODE) {
+      showToast('Software GL detected: started on Low tier (150k splats, PostFX off). Override in Settings.');
+    }
+
+    // Load Poly Haven CC0 sky + HDRI/PMREM strictly AFTER first frame in background (never blocks tab!)
+    if ((RUN_MODE === 'phase4' || RUN_MODE === 'phase5' || RUN_MODE === 'full') && !IBL_FALLBACK_ONLY && !state.fallbackForced) {
+      const deferHdr = state.swglDetected && initialTier === 'low';
+      const schedule = () => {
+        if (state.fallbackForced) return;
+        startBackgroundIbl({ useHdr: !deferHdr && QUALITY_TIERS[initialTier].useHdr, skipPmrem: deferHdr });
+      };
+      if (QC_MODE) schedule();
+      else setTimeout(schedule, 60);
+    }
 
     // Expose deterministic QC / automation API
     window.__V5__ = {
@@ -609,6 +802,10 @@ async function bootstrap() {
       getConsoleErrors: () => [...state.consoleErrors],
       setUiHidden: (h) => DOM.app.classList.toggle('capture-clean', Boolean(h)),
       setPauseLoop: (p) => { state.rafPaused = Boolean(p); },
+      getIblPromise: () => state.iblPromise || Promise.resolve(envHandle?.getInfo() || null),
+      loadIbl: (opts) => startBackgroundIbl(opts),
+      triggerFallback: (reason = 'manual') => triggerFallbackMode(reason),
+      getFirstFrameMs: () => Math.round(state.firstFrameMs),
       setCameraById: (id, sync = true) => {
         const c = camerasConfig.cameras.find((x) => x.id === id);
         if (!c) throw new Error(`Unknown camera: ${id}`);
@@ -636,8 +833,13 @@ async function bootstrap() {
         if (typeof jolt === 'boolean' && joltHandle) joltHandle.group.visible = jolt;
         renderOneFrame();
       },
-      setQualityTier: (tid) => { state.autoQuality = false; applyQualityTier(tid); renderOneFrame(); },
-      setPostFxMode: (m) => { state.postFxEnabled = m !== 'off'; postFx?.setMode(m); renderOneFrame(); },
+      setQualityTier: (tid) => {
+        state.autoQuality = false;
+        state.postFxEnabled = tid !== 'low' && !IS_PURE_SPLAT;
+        applyQualityTier(tid);
+        renderOneFrame();
+      },
+      setPostFxMode: (m) => { state.postFxEnabled = m !== 'off'; postFx?.setMode(m); syncPostFxButton(); renderOneFrame(); },
       setMood: (k) => { const m = envHandle?.applyMood(k, pbrHandle?.mats, splatMesh); if (m) postFx?.setExposure(m.exposure); renderOneFrame(); },
       projectBox: (minPt, maxPt) => {
         const pts = [];
@@ -688,6 +890,10 @@ async function bootstrap() {
         splatsActive: splatMesh ? splatMesh.activeCount : 0,
         patchedCount: parsedKspl ? parsedKspl.patchedCount : 0,
         tierId: state.tierId,
+        autoQuality: state.autoQuality,
+        swglDetected: state.swglDetected,
+        fallbackForced: state.fallbackForced,
+        watchdogTriggered: state.watchdogTriggered,
         moodId: state.moodId,
         postFx: postFx ? postFx.getMode() : 'off',
         env: envHandle ? envHandle.getInfo() : null,
@@ -695,6 +901,7 @@ async function bootstrap() {
         jolt: joltHandle ? joltHandle.getStats() : null,
         audio: audio ? { unlocked: audio.isUnlocked(), muted: audio.isMuted() } : null,
         gpu: getRendererInfo(),
+        firstFrameMs: Math.round(state.firstFrameMs),
         loadMs: Math.round(state.loadMs),
         fps: Number(state.fps.toFixed(2)),
         consoleErrors: [...state.consoleErrors]
@@ -703,7 +910,7 @@ async function bootstrap() {
     };
 
     if (AUTO_BENCH) {
-      const b = await runBenchmark(15);
+      const b = await runBenchmark(gpuInfo.isSoftware ? 4 : 15, { readback: gpuInfo.isSoftware });
       const pre = document.createElement('pre');
       pre.id = 'bench-result';
       pre.style.cssText = 'position:fixed;inset:12px;z-index:99;background:rgba(4,12,20,.94);color:#c8f4e2;padding:16px;overflow:auto;font:12px/1.5 ui-monospace,monospace;border-radius:12px;';
@@ -711,20 +918,135 @@ async function bootstrap() {
       document.body.appendChild(pre);
     }
 
-    // Start render loop
+    // Start render loop with WebGL2 fenceSync backpressure (max 1 GPU frame in flight)
+    // Prevents software GL (SwiftShader/llvmpipe) from queuing hundreds of multi-second frames!
+    const gl = renderer.getContext();
+    const canFence = typeof gl.fenceSync === 'function' && typeof gl.clientWaitSync === 'function';
+    let pendingFence = null;
+    let fenceSubmitNow = 0;
     let lastNow = performance.now();
     let fpsFrames = 0;
     let fpsClock = lastNow;
+    let lastRenderDoneNow = lastNow;
+    state.dirty = true;
+    const markDirty = () => { state.dirty = true; };
+
+    controls.addEventListener('change', markDirty);
+    window.addEventListener('resize', markDirty);
+    window.addEventListener('pointerdown', markDirty, { passive: true });
+    window.addEventListener('wheel', markDirty, { passive: true });
+    window.addEventListener('keydown', markDirty);
+    [DOM.selQuality, DOM.selMood, DOM.chkPbr, DOM.chkSplat, DOM.rngExposure, DOM.rngSunAz].forEach((el) => {
+      el?.addEventListener('input', markDirty);
+      el?.addEventListener('change', markDirty);
+    });
+    [DOM.btnPostFx, DOM.btnResetCam, DOM.btnImpact, DOM.btnRestore, DOM.btnTour].forEach((el) => {
+      el?.addEventListener('click', markDirty);
+    });
+
+    function degradeForSlowFrame(effectiveDt) {
+      if (!state.autoQuality || IS_PURE_SPLAT || state.fallbackForced) return;
+      if (effectiveDt > 1200 && state.tierId !== 'low') {
+        state.postFxEnabled = false;
+        applyQualityTier('low');
+        state.adaptiveCooldown = 5.0;
+        state.frameTimes.length = 0;
+        state.slowFrameStreak = 0;
+        state.dirty = true;
+        showToast('Slow frame detected — switched to Low tier');
+      } else if (effectiveDt > 450 && state.tierId === 'high') {
+        applyQualityTier('medium');
+        state.adaptiveCooldown = 3.5;
+        state.frameTimes.length = 0;
+        state.slowFrameStreak = 0;
+        state.dirty = true;
+      } else if (effectiveDt > 120) {
+        state.slowFrameStreak++;
+        if (state.slowFrameStreak >= 3 && state.tierId !== 'low') {
+          const next = state.tierId === 'high' ? 'medium' : 'low';
+          if (next === 'low') state.postFxEnabled = false;
+          applyQualityTier(next);
+          state.adaptiveCooldown = 3.5;
+          state.frameTimes.length = 0;
+          state.slowFrameStreak = 0;
+          state.dirty = true;
+        }
+      } else {
+        state.slowFrameStreak = 0;
+      }
+    }
+
+    function recordCompletedFrame(gpuMs, now) {
+      if (gpuMs > 0 && gpuMs < 60000) {
+        state.frameTimes.push(gpuMs);
+        if (state.frameTimes.length > 90) state.frameTimes.shift();
+      }
+      degradeForSlowFrame(gpuMs);
+      fpsFrames++;
+      lastRenderDoneNow = now;
+      const elapsed = now - fpsClock;
+      if (elapsed >= 550 || (state.swglDetected && fpsFrames >= 1)) {
+        state.fps = state.swglDetected
+          ? (1000 / Math.max(1, gpuMs))
+          : (fpsFrames * 1000) / Math.max(1, elapsed);
+        if (DOM.fpsVal) {
+          DOM.fpsVal.textContent = `${state.fps >= 10 ? state.fps.toFixed(0) : state.fps.toFixed(1)} FPS`;
+        }
+        fpsFrames = 0;
+        fpsClock = now;
+        updateJoltHud();
+
+        // Steady-state adaptive governor (never auto-promote on software GL)
+        if (state.autoQuality && !IS_PURE_SPLAT && state.frameTimes.length >= 24) {
+          state.adaptiveCooldown = Math.max(0, state.adaptiveCooldown - 0.55);
+          if (state.adaptiveCooldown <= 0) {
+            const meanMs = state.frameTimes.reduce((a, b) => a + b, 0) / state.frameTimes.length;
+            const curFps = 1000 / Math.max(0.1, meanMs);
+            if (curFps < 26 && state.tierId !== 'low') {
+              state.postFxEnabled = false;
+              applyQualityTier('low');
+              state.adaptiveCooldown = 3.5;
+              state.frameTimes.length = 0;
+              state.dirty = true;
+            } else if (curFps < 42 && state.tierId === 'high') {
+              applyQualityTier('medium');
+              state.adaptiveCooldown = 3.5;
+              state.frameTimes.length = 0;
+              state.dirty = true;
+            } else if (!state.swglDetected && curFps > 57 && state.tierId === 'medium') {
+              applyQualityTier('high');
+              state.adaptiveCooldown = 5.0;
+              state.frameTimes.length = 0;
+              state.dirty = true;
+            }
+          }
+        }
+      }
+    }
 
     function animate(now) {
       requestAnimationFrame(animate);
       const rawDt = now - lastNow;
       lastNow = now;
       if (state.rafPaused) return;
+
+      // 1) Non-blocking poll of previous GPU frame fence (max 1 frame in flight!)
+      if (pendingFence) {
+        const res = gl.clientWaitSync(pendingFence, 0, 0);
+        if (res === gl.TIMEOUT_EXPIRED) {
+          // GPU still rasterizing previous frame — skip submitting a new one so tab stays responsive!
+          return;
+        }
+        gl.deleteSync(pendingFence);
+        pendingFence = null;
+        recordCompletedFrame(now - fenceSubmitNow, now);
+      }
+
       const dt = Math.min(0.05, Math.max(0.001, rawDt * 0.001));
       state.timeSec += dt;
 
       if (state.tourActive && camerasConfig) {
+        state.dirty = true;
         state.tourTimer += dt;
         if (state.tourTimer >= 4.2) {
           state.tourTimer = 0;
@@ -734,6 +1056,7 @@ async function bootstrap() {
       }
 
       if (moveKeys.size) {
+        state.dirty = true;
         const sp = (moveKeys.has('ShiftLeft') || moveKeys.has('ShiftRight') ? 190 : 75) * dt;
         const f = new THREE.Vector3(); camera.getWorldDirection(f);
         const r = new THREE.Vector3().crossVectors(f, camera.up).normalize();
@@ -753,39 +1076,25 @@ async function bootstrap() {
 
       controls.update();
       envHandle?.update(dt, state.timeSec);
+      const joltStats = joltHandle ? joltHandle.getStats() : null;
+      if (joltStats && joltStats.activeDynamicBodies > 0) state.dirty = true;
       joltHandle?.step(dt);
       splatMesh?.updateSortAsync(camera, false);
-      renderOneFrame();
 
-      if (rawDt > 0 && rawDt < 1000) {
-        state.frameTimes.push(rawDt);
-        if (state.frameTimes.length > 90) state.frameTimes.shift();
+      // 2) On software GL, avoid burning 100% CPU when idle (redraw on demand or every ~2.5s)
+      if (state.swglDetected && !state.dirty && (now - lastRenderDoneNow < 2500)) {
+        return;
       }
-      fpsFrames++;
-      if (now - fpsClock >= 550) {
-        state.fps = (fpsFrames * 1000) / Math.max(1, now - fpsClock);
-        if (DOM.fpsVal) DOM.fpsVal.textContent = `${state.fps.toFixed(0)} FPS`;
-        fpsFrames = 0; fpsClock = now;
-        updateJoltHud();
+      state.dirty = false;
 
-        // Adaptive quality governor (only when Auto enabled & enough samples)
-        if (state.autoQuality && !IS_PURE_SPLAT && state.frameTimes.length >= 45) {
-          state.adaptiveCooldown = Math.max(0, state.adaptiveCooldown - 0.55);
-          if (state.adaptiveCooldown <= 0) {
-            const meanMs = state.frameTimes.reduce((a, b) => a + b, 0) / state.frameTimes.length;
-            const curFps = 1000 / Math.max(0.1, meanMs);
-            if (curFps < 26 && state.tierId !== 'low') {
-              applyQualityTier('low');
-              state.adaptiveCooldown = 3.5;
-            } else if (curFps < 42 && state.tierId === 'high') {
-              applyQualityTier('medium');
-              state.adaptiveCooldown = 3.5;
-            } else if (curFps > 57 && state.tierId === 'medium') {
-              applyQualityTier('high');
-              state.adaptiveCooldown = 5.0;
-            }
-          }
-        }
+      const submitStart = performance.now();
+      renderOneFrame();
+      if (canFence) {
+        pendingFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        fenceSubmitNow = submitStart;
+      } else {
+        recordCompletedFrame(Math.max(rawDt, performance.now() - submitStart), now);
       }
     }
     requestAnimationFrame(animate);

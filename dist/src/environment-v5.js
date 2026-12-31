@@ -12,15 +12,69 @@ import * as THREE from 'three';
 import { V5_META, MOODS, TOWER_SPEC } from './config-v5.js';
 import { loadRadianceHdr } from './rgbe-loader.js';
 
-export function buildEnvironmentV5(scene, renderer) {
+const GRADIENT_PALETTES = Object.freeze({
+  day:    ['#4f8ec9', '#8fc0e6', '#d8eaf6', '#b7c7cf'],
+  golden: ['#3c4e78', '#b87662', '#f2b87e', '#8f7261'],
+  blue:   ['#0b1a33', '#1c3b6a', '#3d6394', '#1b2636'],
+  night:  ['#040812', '#0a1628', '#152742', '#0c121b']
+});
+
+function makeGradientSkyTexture(moodId = 'day') {
+  const stops = GRADIENT_PALETTES[moodId] || GRADIENT_PALETTES.day;
+  const canvas = document.createElement('canvas');
+  canvas.width = 16;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  g.addColorStop(0.0, stops[0]);
+  g.addColorStop(0.38, stops[1]);
+  g.addColorStop(0.54, stops[2]);
+  g.addColorStop(1.0, stops[3]);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+async function fetchWithTimeout(url, timeoutMs = 10000, signal = null) {
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, Math.max(100, timeoutMs));
+  const onAbort = () => ctrl.abort();
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timer);
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    signal.addEventListener('abort', onAbort, { once: true });
+  }
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status} loading ${url}`);
+    return await res.blob();
+  } catch (err) {
+    if (timedOut) throw new Error(`Fetch timed out after ${timeoutMs}ms: ${url}`);
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    if (signal) signal.removeEventListener('abort', onAbort);
+  }
+}
+
+export function buildEnvironmentV5(scene, renderer, { onAssetReady = null } = {}) {
   const group = new THREE.Group();
   group.name = 'v5-environment-city';
   scene.add(group);
 
-  // Sky dome (updated with Poly Haven CC0 JPEG)
+  // Instant procedural gradient sky dome (always available at frame 0 with 0 network wait)
+  let gradSkyTex = makeGradientSkyTexture('day');
   const skyGeo = new THREE.SphereGeometry(2800, 48, 24);
   const skyMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
+    map: gradSkyTex,
     side: THREE.BackSide,
     fog: false,
     depthWrite: false
@@ -75,6 +129,7 @@ export function buildEnvironmentV5(scene, renderer) {
     tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     cityGroundMat.map = tex;
     cityGroundMat.needsUpdate = true;
+    if (onAssetReady) onAssetReady('city-texture');
   });
 
   // Ring road
@@ -210,47 +265,137 @@ export function buildEnvironmentV5(scene, renderer) {
   let envRT = null;
   let hdrLoaded = false;
   let skyTex = null;
+  let pmremActive = false;
+  let iblState = 'gradient-fallback';
+  let lastIblError = null;
   let currentMood = 'day';
   let sunAzDeg = 38;
 
-  async function loadPolyHavenIbl(useHdr = true) {
-    // Always load 2k JPEG for sky dome backdrop
-    if (!skyTex) {
-      skyTex = await new Promise((resolve, reject) => {
-        texLoader.load(V5_META.skyJpgUrl, (tex) => {
-          tex.mapping = THREE.EquirectangularReflectionMapping;
-          tex.colorSpace = THREE.SRGBColorSpace;
-          resolve(tex);
-        }, undefined, reject);
+  async function loadImageTextureWithTimeout(url, timeoutMs = 8000, signal = null) {
+    const blob = await fetchWithTimeout(url, timeoutMs, signal);
+    const objUrl = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        const onAbort = () => { el.src = ''; reject(new DOMException('Image decode aborted', 'AbortError')); };
+        if (signal?.aborted) return reject(new DOMException('Image decode aborted', 'AbortError'));
+        if (signal) signal.addEventListener('abort', onAbort, { once: true });
+        el.onload = () => { if (signal) signal.removeEventListener('abort', onAbort); resolve(el); };
+        el.onerror = () => { if (signal) signal.removeEventListener('abort', onAbort); reject(new Error(`Failed to decode sky image ${url}`)); };
+        el.src = objUrl;
       });
-      skyMat.map = skyTex;
-      skyMat.needsUpdate = true;
+      const tex = new THREE.Texture(img);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    } finally {
+      URL.revokeObjectURL(objUrl);
+    }
+  }
+
+  async function loadPolyHavenIbl(useHdr = true, opts = {}) {
+    const {
+      timeoutMs = 10000,
+      skyTimeoutMs = 8000,
+      signal = null,
+      skipPmrem = false,
+      onStatus = null
+    } = opts;
+
+    lastIblError = null;
+    if (signal?.aborted) {
+      iblState = 'fallback-aborted';
+      return getInfo();
     }
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    pmrem.compileEquirectangularShader();
+    // 1) Load 2k JPEG sky dome with AbortController timeout (non-fatal)
+    if (!skyTex) {
+      iblState = 'sky-loading';
+      if (onStatus) onStatus('Loading Poly Haven CC0 sky backdrop…');
+      try {
+        skyTex = await loadImageTextureWithTimeout(V5_META.skyJpgUrl, skyTimeoutMs, signal);
+        skyMat.map = skyTex;
+        skyMat.needsUpdate = true;
+        iblState = 'sky-ready';
+      } catch (err) {
+        lastIblError = err instanceof Error ? err.message : String(err);
+        if (err?.name === 'AbortError') {
+          iblState = 'fallback-aborted';
+          return getInfo();
+        }
+        iblState = /timed out/i.test(lastIblError) ? 'fallback-timeout' : 'fallback-error';
+        console.warn('[V5 Env] Sky JPEG unavailable, keeping gradient fallback:', lastIblError);
+      }
+    }
+
+    if (skipPmrem || signal?.aborted) {
+      if (signal?.aborted) iblState = 'fallback-aborted';
+      return getInfo();
+    }
+
+    // Yield to browser before shader compile / PMREM convolution so UI never freezes
+    await new Promise((r) => setTimeout(r, 0));
+    if (signal?.aborted) {
+      iblState = 'fallback-aborted';
+      return getInfo();
+    }
+
+    // 2) Load 1k HDRI + PMREM with timeout and full fallback
+    let pmrem = null;
     try {
       if (useHdr && !hdrLoaded) {
-        const hdrTex = await loadRadianceHdr(V5_META.hdrUrl);
+        if (onStatus) onStatus('Loading Poly Haven CC0 HDRI (1k)…');
+        const hdrTex = await loadRadianceHdr(V5_META.hdrUrl, { timeoutMs, signal });
+        if (signal?.aborted) { hdrTex.dispose(); iblState = 'fallback-aborted'; return getInfo(); }
+        await new Promise((r) => setTimeout(r, 0));
+        pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
         if (envRT) envRT.dispose();
         envRT = pmrem.fromEquirectangular(hdrTex);
         scene.environment = envRT.texture;
         hdrTex.dispose();
         hdrLoaded = true;
+        pmremActive = true;
+        iblState = 'hdr-ibl-ready';
       } else if (!envRT && skyTex) {
+        pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
         envRT = pmrem.fromEquirectangular(skyTex);
         scene.environment = envRT.texture;
+        pmremActive = true;
+        iblState = 'jpg-ibl-ready';
       }
+    } catch (err) {
+      lastIblError = err instanceof Error ? err.message : String(err);
+      if (err?.name === 'AbortError') {
+        iblState = 'fallback-aborted';
+      } else {
+        iblState = /timed out/i.test(lastIblError) ? 'fallback-timeout' : 'fallback-error';
+        console.warn('[V5 Env] HDRI/PMREM failed, keeping gradient sky + lights:', lastIblError);
+      }
+      // If HDR failed but skyTex succeeded and no envRT yet, leave scene.environment null (lights carry scene cleanly)
     } finally {
-      pmrem.dispose();
+      if (pmrem) {
+        try { pmrem.dispose(); } catch {}
+      }
     }
-    return { hdrLoaded, hasEnvironment: Boolean(scene.environment), skyLoaded: Boolean(skyTex) };
+    return getInfo();
   }
 
   function applyMood(moodId, pbrMats = null, splatMesh = null) {
     const m = MOODS[moodId] || MOODS.day;
     currentMood = m.id;
-    skyMat.color.setHex(m.skyTint);
+    if (!skyTex) {
+      const oldGrad = gradSkyTex;
+      gradSkyTex = makeGradientSkyTexture(m.id);
+      skyMat.map = gradSkyTex;
+      skyMat.color.setHex(0xffffff);
+      skyMat.needsUpdate = true;
+      if (oldGrad) oldGrad.dispose();
+    } else {
+      skyMat.color.setHex(m.skyTint);
+    }
     scene.fog.color.setHex(m.fogHex);
     scene.fog.density = m.fogDensity;
     sun.color.setHex(m.sunHex);
@@ -296,6 +441,20 @@ export function buildEnvironmentV5(scene, renderer) {
     }
   }
 
+  function getInfo() {
+    return {
+      hdrLoaded,
+      hasEnvironment: Boolean(scene.environment),
+      pmremActive,
+      skyLoaded: Boolean(skyTex),
+      iblState,
+      lastIblError,
+      mood: currentMood,
+      polyHavenAsset: 'kloofendal_48d_partly_cloudy_puresky (CC0)',
+      shadowsEnabled: sun.castShadow
+    };
+  }
+
   return {
     group,
     sky,
@@ -313,16 +472,11 @@ export function buildEnvironmentV5(scene, renderer) {
         if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
       }
     },
-    getInfo: () => ({
-      hdrLoaded,
-      skyLoaded: Boolean(skyTex),
-      mood: currentMood,
-      polyHavenAsset: 'kloofendal_48d_partly_cloudy_puresky (CC0)',
-      shadowsEnabled: sun.castShadow
-    }),
+    getInfo,
     dispose() {
       if (envRT) { envRT.dispose(); envRT = null; }
       if (skyTex) { skyTex.dispose(); skyTex = null; }
+      if (gradSkyTex) { gradSkyTex.dispose(); gradSkyTex = null; }
       group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     }
   };

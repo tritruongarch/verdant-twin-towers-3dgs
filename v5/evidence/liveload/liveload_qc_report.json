@@ -1,0 +1,148 @@
+{
+  "schema": "verdant-v5-liveload-qc-v1",
+  "timestamp_utc": "2026-12-31T16:11:18Z",
+  "base_url": "http://127.0.0.1:44565",
+  "test1_fresh_profile": {
+    "ready_wall_ms": 2148,
+    "first_frame_ms": 1493,
+    "load_ms": 1493,
+    "loader_done": true,
+    "initial_tier": "low",
+    "tier_pill": "Low \u00b7 Auto (SW)",
+    "swgl_detected": true,
+    "swgl_note_visible": true,
+    "splats_active": 150000,
+    "postfx": "off",
+    "shadows_enabled": false,
+    "ibl_after_bg": {
+      "hdrLoaded": false,
+      "hasEnvironment": false,
+      "pmremActive": false,
+      "skyLoaded": true,
+      "iblState": "sky-ready",
+      "lastIblError": null,
+      "mood": "day",
+      "polyHavenAsset": "kloofendal_48d_partly_cloudy_puresky (CC0)",
+      "shadowsEnabled": false
+    },
+    "live_raf_loop": {
+      "raf_ticks": 121,
+      "duration_ms": 2001,
+      "ui_raf_hz": 60.48,
+      "hud_gpu_fps": 0.26,
+      "hud_fps_text": "0.3 FPS"
+    },
+    "bench_readback": {
+      "schema": "verdant-v5-bench-v1",
+      "timestamp_utc": "2026-12-31T16:12:23.770Z",
+      "viewport": "960x540",
+      "gpu": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "isSoftware": true
+      },
+      "note": "HEADLESS SOFTWARE RENDERER (SwiftShader/llvmpipe) measured with 1x1 readPixels sync \u2014 reflects TRUE CPU rasterization cost, NOT hardware GPU FPS.",
+      "tiers": {
+        "high": {
+          "target_fps": 60,
+          "splat_count": 500000,
+          "dpr": 1,
+          "postfx": "full",
+          "shadows": true,
+          "samples": 2,
+          "sync_method": "readPixels_1x1",
+          "frame_mean_ms": 8211.8,
+          "frame_p50_ms": 8318.6,
+          "frame_p95_ms": 8318.6,
+          "fps_mean": 0.12,
+          "fps_1pct_low": 0.12
+        },
+        "medium": {
+          "target_fps": 50,
+          "splat_count": 300000,
+          "dpr": 1,
+          "postfx": "lite",
+          "shadows": true,
+          "samples": 2,
+          "sync_method": "readPixels_1x1",
+          "frame_mean_ms": 4788.35,
+          "frame_p50_ms": 4833.5,
+          "frame_p95_ms": 4833.5,
+          "fps_mean": 0.21,
+          "fps_1pct_low": 0.21
+        },
+        "low": {
+          "target_fps": 30,
+          "splat_count": 150000,
+          "dpr": 1,
+          "postfx": "off",
+          "shadows": false,
+          "samples": 2,
+          "sync_method": "readPixels_1x1",
+          "frame_mean_ms": 2656.1,
+          "frame_p50_ms": 2690.3,
+          "frame_p95_ms": 2690.3,
+          "fps_mean": 0.38,
+          "fps_1pct_low": 0.37
+        }
+      }
+    },
+    "screenshot": "v5/evidence/liveload/fresh_profile_low.png",
+    "image_stats": {
+      "mean_rgb": [
+        120.59,
+        131.09,
+        134.93
+      ],
+      "std_luma": 60.52,
+      "non_blank": true
+    },
+    "console_errors": [],
+    "http_4xx_5xx": [],
+    "pass": true
+  },
+  "test2_hdri_timeout_fallback": {
+    "ready_wall_ms": 12104,
+    "first_frame_ms": 1077,
+    "ibl_after_timeout": {
+      "hdrLoaded": false,
+      "hasEnvironment": false,
+      "pmremActive": false,
+      "skyLoaded": true,
+      "iblState": "fallback-timeout",
+      "lastIblError": "HDRI fetch timed out after 1200ms: ./assets/env/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+      "mood": "day",
+      "polyHavenAsset": "kloofendal_48d_partly_cloudy_puresky (CC0)",
+      "shadowsEnabled": true
+    },
+    "screenshot": "v5/evidence/liveload/hdri_timeout_fallback.png",
+    "image_stats": {
+      "mean_rgb": [
+        138.13,
+        153.82,
+        159.16
+      ],
+      "std_luma": 59.35,
+      "non_blank": true
+    },
+    "page_errors": [],
+    "pass": true
+  },
+  "test3_watchdog": {
+    "watchdog_message": "Taking longer than expected at \"Streaming immutable V4 500k KSPL baseline\u2026\" (1s). You can continue immediately with gradient sky & Low tier fallback.",
+    "loader_dismissed_on_click": true,
+    "fallback_forced": true,
+    "final_tier": "low",
+    "screenshot": "v5/evidence/liveload/watchdog_visible.png",
+    "pass": true
+  },
+  "test4_phase2_regression": {
+    "camera": "cam01_hero",
+    "outside_pct": 89.7,
+    "outside_max_abs_diff": 0.0,
+    "outside_ssim": 1.0,
+    "inside_mean_abs_diff": 7.887,
+    "pass": true
+  },
+  "all_pass": true
+}

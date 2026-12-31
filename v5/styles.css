@@ -72,6 +72,24 @@ html, body {
 .loader-meta { margin: 10px 0 0; font-size: 12px; color: var(--text-muted); }
 .loader-stamp { margin: 16px 0 0; font-size: 11px; color: var(--text-muted); line-height: 1.45; }
 
+.watchdog-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 156, 94, 0.55);
+  background: rgba(244, 156, 94, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.watchdog-msg {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #ffd9be;
+}
+
 .progress-track {
   width: 100%;
   height: 7px;
@@ -108,13 +126,23 @@ html, body {
   backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 10px 14px;
-  max-width: min(560px, 92vw);
+  padding: 7px 11px;
+  max-width: min(395px, 70vw);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30);
 }
-.brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.brand-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.01em; }
-.brand-sub { margin: 4px 0 0; font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+.brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.brand-title { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+.brand-sub { margin: 3px 0 0; font-size: 10.5px; color: var(--text-muted); line-height: 1.3; }
+.swgl-note {
+  margin: 4px 0 0;
+  font-size: 10px;
+  color: #ffd3b3;
+  line-height: 1.25;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(244, 156, 94, 0.14);
+  border: 1px solid rgba(244, 156, 94, 0.45);
+}
 
 .badge {
   font-size: 11px;
